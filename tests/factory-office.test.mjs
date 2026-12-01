@@ -7,11 +7,13 @@ const compiled=ts.transpileModule(source('app/admin/factory/office/model.ts'),{c
 const m=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'))
 const issue=(overrides={})=>({number:16,state:'open',title:'[Factory BUILD] Maracaná',user:{login:'CamiloSoca'},body:'SNOSERVICE_FACTORY_BUILD_V1\n'+JSON.stringify({project:'maracana',title:'Catálogo',description:'Private task details',priority:'Alta'}),...overrides})
 const event=(stage,at,overrides={})=>({user:{login:'CamiloSoca'},created_at:at,body:'SNOSERVICE_FACTORY_EVENT_V1\n'+JSON.stringify({issue:16,stage,message:'internal data'}),...overrides})
-test('read-only projection strips task description and rejects untrusted or protected jobs',()=>{
+test('read-only projection strips task description, accepts 13 CUT and rejects untrusted jobs',()=>{
  const t=m.parseTask(issue())
  assert.equal(t.id,16);assert.equal(t.project,'Maracaná');assert.equal(t.stage,'queued')
  assert.equal(JSON.stringify(t).includes('Private task details'),false)
- for(const x of [issue({user:{login:'stranger'}}),issue({pull_request:{}}),issue({state:'closed'}),issue({body:issue().body.replace('maracana','cut')}),issue({body:issue().body.replace('maracana','__proto__')})])assert.equal(m.parseTask(x),null)
+ const cut=m.parseTask(issue({body:issue().body.replace('maracana','cut')}))
+ assert.equal(cut.project,'13 CUT')
+ for(const x of [issue({user:{login:'stranger'}}),issue({pull_request:{}}),issue({state:'closed'}),issue({body:issue().body.replace('maracana','__proto__')})])assert.equal(m.parseTask(x),null)
 })
 test('latest valid event wins; rejects forged, invalid and cross-job events',()=>{
  const t=m.parseTask(issue()), older=event('develop','2026-11-27T13:00:00Z'),newer=event('paused','2026-11-27T14:00:00Z',{body:'SNOSERVICE_FACTORY_EVENT_V1\n'+JSON.stringify({issue:16,stage:'paused',message:'Pendiente por cuota de Codex. internal secret'})})
@@ -119,3 +121,17 @@ test('treasury uses limiting quota window and never invents tokens',()=>{
  const unknown={...comment,created_at:'2026-11-27T15:55:01Z',body:m.QUOTA_MARK+JSON.stringify({issue:16,quota:null})}
  assert.equal(m.readQuota(16,[comment,unknown]).data,null)
 })
+
+test('Factory allows 13 CUT development tasks but not automated release',()=>{
+ const live=source('app/admin/factory/live.tsx')
+ const form=source('app/admin/factory/task-form.tsx')
+ const runnerRelease=source('app/admin/factory/release-service.ts')
+ assert.match(form,/\['cut','13 CUT'\]/)
+ assert.doesNotMatch(form,/<option disabled value="cut"/)
+ assert.match(live,/projects\.find\(p=>p\.id===form\.get\('project'\)\)/)
+ assert.match(live,/projects\.find\(p=>p\.id===request\.project\)/)
+ assert.match(live,/selected\.project\.id!=='cut'&&selected\.state==='closed'/)
+ assert.match(live,/Solo desarrollo · PR/)
+ assert.doesNotMatch(runnerRelease,/\bcut\s*:\s*\{repo:/)
+ assert.match(runnerRelease,/!Object\.hasOwn\(targets,d\.project\)/)
+});

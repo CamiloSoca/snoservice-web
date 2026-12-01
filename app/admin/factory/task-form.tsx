@@ -8,7 +8,7 @@ import ReferenceImages,{type RefImage} from './reference-images'
 export const PROMPT_LIMIT=20000
 type Draft={project:string;title:string;description:string;priority:string;preferredAgent:string;images:RefImage[]}
 type Result={ok:true;id:number}|{ok:false;error:string}
-const projectOptions=[['finanzas','Finanzas'],['maracana','Maracaná'],['central','SNOSERVICE']]
+const projectOptions=[['finanzas','Finanzas'],['maracana','Maracaná'],['central','SNOSERVICE'],['cut','13 CUT']]
 const priorities=['Alta','Normal','Baja']
 function empty(project:string,preferredAgent=''):Draft{return {project:projectOptions.some(([id])=>id===project)?project:'finanzas',title:'',description:'',priority:'Normal',preferredAgent,images:[]}}
 function isImage(x:unknown):x is RefImage{
@@ -72,7 +72,7 @@ export default function TaskForm({project,ready,draftKey,preferredAgent='',creat
  const over=length>PROMPT_LIMIT
  return <form onSubmit={submit} className="f2-modal" style={{width:'100%',maxWidth:850,boxShadow:'none'}}>
   <fieldset disabled={!loaded||busy} style={{border:0,padding:0,margin:0,minWidth:0,display:'grid',gap:14}}>
-   <label>Proyecto<select name="project" value={draft.project} onChange={e=>update({project:e.target.value})}>{projectOptions.map(([id,name])=><option key={id} value={id}>{name}</option>)}<option disabled value="cut">13 CUT · protegido</option></select></label>
+   <label>Proyecto<select name="project" value={draft.project} onChange={e=>update({project:e.target.value})}>{projectOptions.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
    <label>Especialista preferido<select name="preferredAgent" value={draft.preferredAgent} onChange={e=>update({preferredAgent:e.target.value})}><option value="">Automático · orquestador</option>{ROLES.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><small>Preferencia de delegación para una tarea nueva; no garantiza una sesión individual.</small></label>
    <label>Título<input name="title" required minLength={3} maxLength={100} value={draft.title} onChange={e=>update({title:e.target.value})}/></label>
    <label>Descripción<textarea name="description" required minLength={10} rows={12} style={{minHeight:260,resize:'vertical'}} aria-invalid={over} value={draft.description} onChange={e=>update({description:e.target.value})} placeholder="Qué cambiar y cómo verificar el resultado…"/>
