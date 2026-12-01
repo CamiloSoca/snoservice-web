@@ -27,6 +27,11 @@ test('dangerous statements and role escalation are not auto-approved',()=>{
  'CREATE TABLE public.x(a text); GRANT ALL ON public.x TO PUBLIC;',
  'CREATE TABLE public.x(a text); UPDATE public.appointments SET status = 1;',
  'CREATE EXTENSION dblink;',
+ 'ALTER TABLE public.appointments DISABLE ROW LEVEL SECURITY;',
+ 'ALTER TABLE public.appointments OWNER TO postgres;',
+ 'ALTER TABLE public.appointments RENAME TO old_appointments;',
+ 'CREATE TABLE public.leak AS SELECT * FROM public.appointments;',
+ 'CREATE FUNCTION x() RETURNS integer LANGUAGE plpython3u AS $return 1$;',
  'DO $$ BEGIN NULL; END $$;',
  ]) assert.equal(policy.reviewedSchemaSql(sql),false,sql)
 })

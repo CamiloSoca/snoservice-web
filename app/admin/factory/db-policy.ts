@@ -18,7 +18,7 @@ export function reviewedSchemaSql(sql:string):boolean {
  // Deliberately conservative: if a keyword appears in a function body
  // or literal, the automatic path is denied rather than guessed safe.
  if(/\b(?:drop|truncate|delete|update|insert|merge|copy|execute\s+program|grant|revoke|reassign|vacuum|cluster|refresh|create\s+extension|alter\s+role|alter\s+user|create\s+role|create\s+user|set\s+role|security\s+definer|dblink|pg_read_file|pg_ls_dir|lo_import|pg_sleep|http_post|net\.http|alter\s+system)\b/i.test(plain))return false
- if(/\b(?:create\s+(?:or\s+replace\s+)?(?:view|materialized\s+view)|alter\s+default\s+privileges)\b/i.test(plain))return false
+ if(/\b(?:create\s+(?:or\s+replace\s+)?(?:view|materialized\s+view)|alter\s+default\s+privileges|disable|bypassrls|owner\s+to|set\s+schema|rename\s+to|replica\s+identity|as\s+select|alter\s+(?:database|schema|publication|subscription)|language\s+(?:c|internal|plpython\w*|plperl\w*|plv8))\b/i.test(plain))return false
  return true
 }
 export function oneStatementMigration(sql:string,issue:number,commit:string,digest:string):string {
