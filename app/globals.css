@@ -149,8 +149,9 @@ body {
 }
 .snoLine {
   display: block;
-  overflow: clip;
-  padding: .045em .09em .13em 0;
+  /* Avoid clipping ascenders, descenders and moving glyphs at scroll boundaries. */
+  overflow: visible;
+  padding: .065em .12em .19em 0;
 }
 .snoLine > :is(span, em) { display: block; }
 .snoLine > em {
@@ -188,15 +189,33 @@ body {
   background: radial-gradient(ellipse at 60% 50%, #2b302d, transparent 65%);
 }
 .snoHeroObject {
+  position: relative;
   width: min(90%, 37rem, 71svh);
   aspect-ratio: 1;
 }
 .snoHeroVolume {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   background: center / contain no-repeat url("/snoservice-volume.svg");
   filter: drop-shadow(.8rem 1.5rem 1.7rem #080a09);
+  transform-style: preserve-3d;
+  transition: opacity .5s ease;
 }
+.snoHeroObject canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .65s ease;
+}
+.snoHeroArt[data-sno-webgl] .snoHeroVolume { opacity: 0; }
+.snoHeroArt[data-sno-webgl] canvas { opacity: 1; }
 @media (min-width: 44.01rem) {
   .snoHeroArt { mask-image: linear-gradient(90deg, transparent, #000 32%); }
 }
@@ -484,28 +503,23 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .snoLanding a { transition: color .18s, background-color .18s; }
 
+  /* The actual 3D mark rotates autonomously; scrolling only nudges its stage. */
   .snoLanding[data-sno-motion] .snoHeroObject {
     transform:
-      translate(calc(var(--sno-progress, 0) * 20%), calc(var(--sno-progress, 0) * 24%))
-      scale(calc(1 - var(--sno-progress, 0) * .44))
-      rotateY(calc(var(--sno-progress, 0) * -52deg))
-      rotateZ(calc(var(--sno-progress, 0) * 26deg));
+      translate(calc(var(--sno-progress, 0) * 4%), calc(var(--sno-progress, 0) * 6%))
+      scale(calc(1 - var(--sno-progress, 0) * .08));
   }
-  .snoLanding[data-sno-motion] .snoHero .snoLine > span {
-    transform: translate(calc(var(--sno-progress, 0) * -18%), calc(var(--sno-progress, 0) * -89%));
-  }
-  .snoLanding[data-sno-motion] .snoHero .snoLine > em {
-    transform: translate(calc(var(--sno-progress, 0) * 12%), calc(var(--sno-progress, 0) * -80%));
+  /* Make the SVG fallback gently turn when the device cannot render WebGL. */
+  .snoHeroArt:not([data-sno-webgl]) .snoHeroVolume {
+    animation: snoBrandFallbackTurn 18s ease-in-out infinite;
   }
   .snoLanding[data-sno-motion] .snoPaperMask {
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--sno-progress, 0) * 100%), 0 calc(100% - var(--sno-progress, 0) * 28%));
   }
+  /* Titles must remain readable throughout scrolling: tiny reveal, no masked text. */
   .snoLanding[data-sno-motion] :is(.snoProjectHeading, .snoServices, .snoContact) .snoLine > :is(span, em) {
-    transform: translateY(calc((1 - var(--sno-progress, 0)) * 105%));
-  }
-  .snoLanding[data-sno-motion] :is(.snoServices, .snoContact) .snoLine > em {
-    --sno-line-progress: clamp(0, calc((var(--sno-progress, 0) - .17) / .83), 1);
-    transform: translateY(calc((1 - var(--sno-line-progress)) * 105%));
+    opacity: calc(.9 + var(--sno-progress, 0) * .1);
+    transform: translateY(calc((1 - var(--sno-progress, 0)) * .07em));
   }
   .snoLanding[data-sno-motion] .snoProjectCopy {
     transform: translateY(calc((1 - var(--sno-progress, 0)) * 2.5rem));
@@ -514,7 +528,7 @@ body {
     transform: translateX(calc(-11% + var(--sno-progress, 0) * 15%))
       scale(calc(1.17 - var(--sno-progress, 0) * .24))
       rotateY(calc(-22deg + var(--sno-progress, 0) * 26deg));
-    clip-path: inset(0 calc((1 - var(--sno-progress, 0)) * 36%) 0 0);
+    /* Never crop the 13 CUT lettering while scrubbing the scene. */
   }
   .snoLanding[data-sno-motion] .snoCaseSlash {
     transform: translateX(calc(-9% + var(--sno-progress, 0) * 18%));
@@ -522,12 +536,12 @@ body {
   .snoLanding[data-sno-motion] :is(.snoServiceList li, .snoContact h2)::before {
     transform: scaleX(calc(.12 + var(--sno-progress, 0) * .88));
   }
-  .snoLanding[data-sno-motion] .snoServiceList li { overflow: clip; }
+  .snoLanding[data-sno-motion] .snoServiceList li { overflow: visible; }
   .snoLanding[data-sno-motion] .snoServiceList p {
-    transform: translateX(calc((1 - var(--sno-progress, 0)) * min(9vw, 5.5rem)));
+    transform: translateX(calc((1 - var(--sno-progress, 0)) * .65rem));
   }
   .snoLanding[data-sno-motion] .snoServiceList li:nth-child(even) p {
-    transform: translateY(calc((1 - var(--sno-progress, 0)) * 3rem));
+    transform: translateY(calc((1 - var(--sno-progress, 0)) * .45rem));
   }
 
   .snoLanding[data-sno-motion] .snoStackPause { display: inline-flex; }
@@ -567,9 +581,8 @@ body {
   }
   @media (max-width: 44rem) {
     .snoLanding[data-sno-motion] .snoHeroObject {
-      transform: translate(calc(var(--sno-progress, 0) * 11%), calc(var(--sno-progress, 0) * 12%))
-        scale(calc(1 - var(--sno-progress, 0) * .25))
-        rotateZ(calc(var(--sno-progress, 0) * 19deg));
+      transform: translateY(calc(var(--sno-progress, 0) * 4%))
+        scale(calc(1 - var(--sno-progress, 0) * .04));
     }
   }
 }
@@ -581,4 +594,9 @@ body {
 @keyframes snoStackMarquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+
+@keyframes snoBrandFallbackTurn {
+  0%, 100% { transform: perspective(800px) rotateY(-13deg) rotateX(5deg); }
+  50% { transform: perspective(800px) rotateY(13deg) rotateX(-5deg); }
 }
