@@ -111,20 +111,24 @@ function FeaturedProject() {
         </div>
 
         <div className="snoCaseScene">
-          <figure className="snoCaseDesktop">
-            {/* Reemplazar solo con una captura pública y verificada de la portada. */}
-            <div className="snoCaseFrame" data-sno-reveal aria-hidden="true">
-              <span>13 CUT</span>
+          <div className="snoCaseDesktop">
+            <div className="snoCaseFrame" data-sno-reveal>
+              <span className="snoCaseKicker">CASO REAL / SISTEMA EN PRODUCCIÓN</span>
+              <div className="snoCaseIdentity" aria-hidden="true">13<span>CUT</span></div>
+              <p className="snoCasePromise">Tecnología creada para el ritmo de una barbería.</p>
+              <a className="snoCaseVisit" href={caseUrl} target="_blank" rel="noopener noreferrer">
+                Conocé el proyecto real <ArrowUpRight aria-hidden="true" size={18} />
+              </a>
             </div>
-            <figcaption>Captura de portada pendiente</figcaption>
-          </figure>
-          <figure className="snoCaseMobile">
-            {/* Reemplazar solo con una captura pública de reservas sin datos personales. */}
-            <div className="snoCaseFrame" data-sno-reveal aria-hidden="true">
-              <span>Reservas</span>
+          </div>
+          <div className="snoCaseMobile">
+            <div className="snoCaseFrame" data-sno-reveal>
+              <span className="snoCaseIndex">01 / 03</span>
+              <strong>Reservas<br />sin vueltas.</strong>
+              <p>Turnos online, horarios y equipo organizados en un mismo lugar.</p>
+              <span className="snoCaseUrl">13-cut.snoservice.uy</span>
             </div>
-            <figcaption>Captura de reservas pendiente</figcaption>
-          </figure>
+          </div>
         </div>
       </div>
     </section>
