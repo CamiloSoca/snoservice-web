@@ -45,624 +45,488 @@ body {
   animation-play-state: paused;
 }
 
-/* SNOSERVICE PUBLIC LANDING ONLY: distinct sno* class names preserve /admin styling. */
+/* SNOSERVICE public landing. All new styles are scoped to sno* classes. */
 .snoLanding {
-  --base: #101411;
-  --panel: #171e19;
-  --accent: #92f77f;
-  --ink: #f4f9ef;
-  --muted: #b7c7b9;
-  --line: #34443a;
-  --brand-image: url("/snoservice-isotipo.svg");
-  --gutter: clamp(1rem, 5vw, 5rem);
-  min-height: 100vh;
-  background: var(--base);
-  color: var(--ink);
+  --sno-ink: #f0f2e9;
+  --sno-base: #111411;
+  --sno-muted: #b5beb1;
+  --sno-line: #353e34;
+  --sno-brand: #25dc69;
+  --sno-paper: #e7e6dc;
+  --sno-gutter: clamp(1.25rem, 4.4vw, 5rem);
+  --sno-display: "Arial", "Helvetica Neue", sans-serif;
+  background: var(--sno-base);
+  color: var(--sno-ink);
   font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
-.snoLanding ::selection { background: var(--accent); color: var(--base); }
-
+.snoLanding ::selection { background: var(--sno-brand); color: var(--sno-base); }
+.snoLanding a { text-underline-offset: .25em; }
+.snoLanding a svg { flex: none; }
 .snoLanding :is(a, main):focus-visible,
 .snoMotionToggle:focus-visible + .snoMotionControl {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
 }
+.snoLanding :is(section, main)[id] { scroll-margin-block-start: 1rem; }
 
-.snoLanding :is(section, main)[id] { scroll-margin-block-start: 1.5rem; }
-
-.snoContainer,
-.snoHeaderInner,
-.snoFooterInner {
-  width: min(100%, 92rem);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
+.snoContainer { width: min(100% - 2 * var(--sno-gutter), 96rem); margin-inline: auto; }
 .snoSkipLink {
-  position: absolute;
-  z-index: 3;
-  inset: 0.75rem auto auto var(--gutter);
-  padding: 0.65rem 1rem;
-  transform: translateY(-220%);
-  background: var(--accent);
-  color: var(--base);
-  font-weight: 700;
+  position: fixed;
+  z-index: 10;
+  inset: .75rem auto auto .75rem;
+  transform: translateY(-200%);
+  background: var(--sno-paper);
+  color: var(--sno-base);
+  padding: .75rem 1rem;
 }
-
 .snoSkipLink:focus { transform: none; }
 
-.snoHeader { border-block-end: 1px solid var(--line); }
-
+.snoHeader { border-block-end: 1px solid var(--sno-line); }
 .snoHeaderInner,
-.snoFooterInner {
+.snoFooter {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 1.25rem;
   min-height: 5rem;
 }
-
-.snoWordmark,
+.snoWordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  font-weight: 750;
+  font-size: 1.25rem;
+  letter-spacing: -.055em;
+}
+.snoBrandMark {
+  width: 1.7rem;
+  height: 1.7rem;
+  background: center / contain no-repeat url("/snoservice-isotipo.svg");
+}
+.snoNavigation { display: flex; justify-content: space-between; gap: clamp(.75rem, 3vw, 3rem); }
+.snoNavigation a { display: inline-flex; align-items: center; min-height: 44px; }
+.snoNavigation a:hover, .snoFooter a:hover { color: var(--sno-brand); }
 .snoHeaderContact,
 .snoPrimaryLink,
-.snoTextLink,
+.snoHeroProject,
 .snoProjectLink,
-.snoContactLink {
+.snoContactLink,
+.snoFooter > a:last-child {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: space-between;
+  gap: .6rem;
+  min-height: 44px;
   width: fit-content;
-  min-height: 2.75rem;
-  font-weight: 650;
 }
-
-.snoLanding a svg { flex: none; }
-
-.snoWordmark {
-  color: var(--ink);
-  font-size: clamp(1.04rem, 2vw, 1.38rem);
-  font-weight: 750;
-  letter-spacing: -0.045em;
-}
-
-.snoBrandMark {
-  width: 1.85rem;
-  aspect-ratio: 1;
-  background: var(--brand-image) center / contain no-repeat;
-}
-
-.snoNavigation { display: flex; flex-wrap: wrap; column-gap: clamp(0.9rem, 3vw, 2.8rem); }
-
-.snoNavigation a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.snoNavigation a:hover, .snoTextLink:hover { color: var(--accent); }
-
-.snoHeaderContact {
-  padding-inline: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  color: var(--accent);
-  font-size: 0.88rem;
-}
-
-.snoHeaderContact:hover { border-color: var(--accent); }
+.snoHeaderContact { font-size: .9rem; border-block-end: 1px solid var(--sno-brand); }
 
 .snoHero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4.5rem);
-  padding-block: clamp(2.75rem, 5.6vw, 6rem);
-}
-
-.snoHero h1,
-.snoServices h2,
-.snoProject h2,
-.snoProcess h2,
-.snoContact h2 {
-  margin: 0;
-  font-weight: 730;
-  letter-spacing: -0.047em;
-  line-height: 0.99;
-  text-wrap: balance;
-}
-
-.snoHero h1 { font-size: clamp(2.95rem, 6.4vw, 6.1rem); }
-
-.snoHero h1 span {
-  display: block;
-  margin-block-start: 0.17em;
-  color: var(--accent);
-  font: italic 400 0.76em / 1.05 Georgia, "Times New Roman", serif;
-  letter-spacing: -0.055em;
-}
-
-.snoHeroCopy p,
-.snoProjectCopy p,
-.snoContact p {
-  max-width: 44ch;
-  margin: clamp(1rem, 2.5vw, 1.65rem) 0 0;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.8vw, 1.2rem);
-}
-
-.snoHeroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem 1.2rem;
-  align-items: center;
-  margin-block-start: 1.65rem;
-}
-
-.snoPrimaryLink,
-.snoContactLink {
-  justify-content: space-between;
-  min-height: 3.25rem;
-  padding-inline: 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  background: var(--accent);
-  color: var(--base);
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.snoPrimaryLink:hover { background: #bbffa9; }
-
-.snoTextLink,
-.snoProjectLink {
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.26em;
-}
-
-.snoHeroArt {
   position: relative;
   display: grid;
   isolation: isolate;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  grid-template-areas: "title art" "copy art" "project art";
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  min-height: clamp(36rem, 53vw, 52rem);
+  border-block-end: 1px solid var(--sno-line);
+  padding-block: clamp(4rem, 7.7vw, 8rem) 1rem;
+}
+.snoHero h1,
+.snoProject h2,
+.snoServices h2,
+.snoProcess h2,
+.snoContact h2 {
+  margin: 0;
+  font-family: var(--sno-display);
+  font-weight: 750;
+  letter-spacing: -.078em;
+  line-height: .88;
+}
+.snoHero h1 {
+  grid-area: title;
+  z-index: 1;
+  font-size: clamp(4rem, 10.1vw, 10.5rem);
+}
+.snoHero h1 em, .snoServices h2 em, .snoContact h2 em {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.07em;
+}
+.snoHero h1 em { color: var(--sno-brand); font-size: .87em; }
+.snoHeroCopy { grid-area: copy; z-index: 1; margin-block: clamp(1.6rem, 4vw, 3.75rem) 1.5rem; }
+.snoHeroCopy p {
+  max-width: 34ch;
+  margin: 0 0 1.2rem;
+  color: var(--sno-muted);
+  font-size: clamp(1rem, 1.45vw, 1.35rem);
+}
+.snoPrimaryLink, .snoContactLink { padding: .65rem 1rem; background: var(--sno-brand); color: #101611; font-weight: 680; }
+.snoPrimaryLink:hover { background: #9effba; }
+.snoHeroProject { grid-area: project; color: var(--sno-muted); font-size: .88rem; }
+.snoHeroProject:hover { color: var(--sno-brand); }
+
+.snoHeroArt {
+  position: absolute;
+  inset: 0 0 0 41%;
+  z-index: 0;
+  display: grid;
   place-items: center;
-  overflow: hidden;
-  aspect-ratio: 1.18;
-  border: 1px solid #496552;
-  border-radius: 1.15rem 1.15rem 3.6rem 1.15rem;
+  isolation: isolate;
+  overflow: clip;
+  perspective: 850px;
   background:
-    radial-gradient(ellipse at 59% 43%, #46985655, transparent 68%),
-    linear-gradient(146deg, #203c29, #0b1710 72%);
-  box-shadow: 0 1.5rem 3.5rem #03080565;
+    radial-gradient(ellipse at 57% 56%, #283d2b 0%, #19251b 34%, transparent 70%),
+    radial-gradient(ellipse at 85% 12%, #1d291e 0%, transparent 52%);
 }
-
-.snoHeroArt::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background-image: linear-gradient(#a2efa12d 1px, transparent 1px),
-    linear-gradient(90deg, #a2efa12d 1px, transparent 1px);
-  background-position: center;
-  background-size: clamp(1.25rem, 3.4vw, 3rem) clamp(1.25rem, 3.4vw, 3rem);
-  mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
-  content: "";
-}
-
-.snoArtFrame,
-.snoArtBand,
-.snoArtTrace,
-.snoArtSymbol { grid-area: 1 / 1; }
-
-.snoArtFrame {
-  position: absolute;
-  inset: 7%;
-  border: 1px solid #c3ffbf32;
-  border-radius: 0.35rem 0.35rem 2rem 0.35rem;
-}
-
-.snoArtBand {
-  position: absolute;
-  width: 155%;
-  height: 34%;
-  border-block: 1px solid #a5f4aa4d;
-  transform: rotate(-36deg);
-  background: linear-gradient(90deg, transparent, #77e97b27, transparent);
-}
-
-.snoArtTrace {
-  position: absolute;
-  inset: 6% 20%;
-  border: 1px dashed #b4ffb66b;
-  clip-path: polygon(0 0, 100% 0, 100% 13%, 90% 13%, 90% 87%, 100% 87%, 100% 100%, 0 100%, 0 87%, 10% 87%, 10% 13%, 0 13%);
-}
-
-.snoArtSymbol {
-  position: relative;
-  width: 76%;
-  max-height: 86%;
+.snoHeroOrbit,
+.snoHeroShadow,
+.snoHeroObject { grid-area: 1 / 1; pointer-events: none; }
+.snoHeroOrbit {
+  width: min(100%, 44rem);
   aspect-ratio: 1;
-  background: var(--brand-image) center / contain no-repeat;
-  filter: drop-shadow(0.3rem 0.65rem 0 #063c23) drop-shadow(0 1rem 1.1rem #07140ccc);
+  border: 1px solid #799e7752;
+  border-radius: 50%;
+  transform: rotate(-20deg) scaleY(.54);
+}
+.snoHeroOrbit::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 1px solid #799e7733;
+  border-radius: inherit;
+}
+.snoHeroShadow {
+  width: 66%;
+  height: 10%;
+  margin-block-start: 65%;
+  background: radial-gradient(ellipse, #050b07 5%, transparent 68%);
+  transform: rotate(-9deg);
+}
+.snoHeroObject {
+  display: grid;
+  width: min(79%, 34rem);
+  transform: rotateX(var(--sno-rotate-x, 0deg)) rotateY(var(--sno-rotate-y, 0deg));
+  transition: transform 420ms cubic-bezier(.16, 1, .3, 1);
+}
+.snoHeroVolume {
+  aspect-ratio: 495 / 642;
+  background: center / contain no-repeat url("/snoservice-volume.svg");
+  filter: drop-shadow(1.3rem 2.1rem 1.8rem #050b07aa);
+  transform: rotate(-13deg) scale(.9);
 }
 
-.snoStack {
-  --chip-gap: 0.65rem;
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .snoHeroVolume {
+      animation: snoHeroDrift 1ms linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 48rem;
+    }
+  }
+}
+@keyframes snoHeroDrift {
+  from { transform: translateY(0) rotate(-13deg) scale(.9); }
+  to { transform: translateY(8%) rotate(-5deg) scale(.88); }
+}
+
+.snoProject { padding-block: clamp(4rem, 8vw, 8rem); }
+.snoProjectHeading,
+.snoProjectCaption {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  min-width: 0;
-  padding-block: 0.3rem 1.2rem;
-  border-block: 1px solid var(--line);
+  gap: 1rem 2rem;
+  align-items: end;
 }
+.snoProjectHeading { margin-block-end: 1.5rem; }
+.snoProjectCategory { margin: 0 0 .65rem; color: var(--sno-muted); }
+.snoProject h2 { font-size: clamp(4.6rem, 13vw, 12rem); }
+.snoProjectLink { border-block-end: 1px solid currentColor; font-weight: 650; }
+.snoProjectLink:hover { color: var(--sno-brand); }
+.snoProjectFigure { margin: 0; }
+.snoCaseScene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2.18;
+  overflow: hidden;
+  color: #f5eedd;
+  background:
+    radial-gradient(ellipse at 67% 5%, #b57d52 0%, transparent 63%),
+    linear-gradient(135deg, #4c2a22 4%, #8a553a 51%, #39221a);
+}
+.snoCaseScene::before {
+  content: "";
+  position: absolute;
+  inset: -10% 20% -48% 20%;
+  border: 1px solid #f6dcc050;
+  border-radius: 50%;
+  transform: rotate(-30deg);
+}
+.snoCaseDesktop {
+  position: absolute;
+  inset: 12% auto auto 14%;
+  width: 64%;
+  padding: 2.3%;
+  border: 1px solid #b69a7e;
+  border-radius: 1rem;
+  background: #1f1b19;
+  box-shadow: 1.75rem 2.5rem 4rem #21140dbb;
+  transform: rotate(-7deg);
+}
+.snoCaseBar, .snoCaseBar span:first-child, .snoCaseModuleTitle {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.snoCaseBar {
+  justify-content: space-between;
+  border-block-end: 1px solid #685344;
+  padding-block-end: 3%;
+  font-size: clamp(.6rem, 1.2vw, 1.21rem);
+  font-weight: 700;
+}
+.snoCaseBar span:last-child { color: #e6ba91; }
+.snoCaseDashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 4%;
+  padding-block-start: 4%;
+}
+.snoCaseAgenda, .snoCaseLedger {
+  border: 1px solid #685344;
+  border-radius: .6rem;
+  background: #302721;
+  padding: 8%;
+}
+.snoCaseModuleTitle { font-size: clamp(.55rem, 1.05vw, 1rem); font-weight: 650; }
+.snoCaseModuleTitle svg { flex: none; color: #e6ba91; }
+.snoCaseCalendar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .28rem;
+  margin-block-start: 9%;
+}
+.snoCaseCalendar span { aspect-ratio: 1.25; border-radius: .17rem; background: #483930; }
+.snoCaseCalendar span:nth-child(3n + 1) { background: #b47d52; }
+.snoCaseCalendar span:nth-child(4n + 3) { background: #72523d; }
+.snoCaseLedger > span {
+  display: block;
+  margin-block-start: 13%;
+  border-block-start: 1px solid #685344;
+  padding-block-start: 8%;
+  color: #ead4bf;
+  font-size: clamp(.52rem, 1vw, .95rem);
+}
+.snoCasePhone {
+  position: absolute;
+  inset: auto 11% 7% auto;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: .4rem;
+  aspect-ratio: .66;
+  width: 19%;
+  padding: 2%;
+  border: 1px solid #fff0d8;
+  border-radius: clamp(.65rem, 2vw, 1.55rem);
+  background: linear-gradient(160deg, #f1dfc7, #cfa985);
+  box-shadow: 1rem 1.65rem 2.5rem #1b100bc9;
+  color: #271d15;
+  font-size: clamp(.55rem, 1.1vw, 1rem);
+  transform: rotate(9deg);
+}
+.snoCasePhone strong { font-size: clamp(.9rem, 3.2vw, 3.2rem); line-height: .9; letter-spacing: -.08em; }
+.snoCasePhone div {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-block-start: 8%;
+  background: #39271d;
+  color: #fff0d8;
+  padding: .32rem;
+  border-radius: .25rem;
+}
+.snoCasePhone svg { flex: none; }
+.snoProjectCaption {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  padding-block-start: 1rem;
+  color: var(--sno-muted);
+}
+.snoProjectCaption span { font-size: .86rem; }
+.snoProjectCaption p { margin: 0; max-width: 47ch; }
 
-.snoStack h2 { margin: 0; font-size: 0.96rem; font-weight: 650; }
-
-.snoMotionToggle {
+.snoStack { border-block: 1px solid var(--sno-line); }
+.snoStackInner {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding-block: 1rem 1.45rem;
+}
+.snoStack h2 { padding-inline-start: var(--sno-gutter); font-weight: 650; font-size: .95rem; }
+.snoMotionToggle, .snoVisuallyHidden {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
 }
-
 .snoMotionControl {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 2.75rem;
-  color: var(--muted);
-  font-size: 0.82rem;
+  min-height: 44px;
+  margin-inline-end: var(--sno-gutter);
+  color: var(--sno-muted);
   cursor: pointer;
+  font-size: .85rem;
 }
-
-.snoMotionControl:hover { color: var(--ink); }
-
-.snoMotionIcon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 1.45rem;
-  aspect-ratio: 1;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-}
-
-.snoMotionIcon::before {
-  width: 0.45rem;
-  height: 0.52rem;
-  border-inline: 2px solid currentColor;
+.snoMotionControl::before {
   content: "";
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: .45rem;
+  border: 1px solid currentColor;
 }
-
-.snoMotionToggle:checked + .snoMotionControl .snoMotionIcon {
-  background: var(--accent);
-  color: var(--base);
-}
-
-.snoMotionToggle:checked + .snoMotionControl .snoMotionIcon::before {
-  border: 0;
-  background: currentColor;
-  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
-}
-
+.snoMotionToggle:checked + .snoMotionControl::before { background: var(--sno-brand); box-shadow: inset 0 0 0 3px var(--sno-base); }
 .snoStackWindow {
   grid-column: 1 / -1;
-  min-width: 0;
+  justify-self: center;
+  width: min(100%, 96rem);
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent);
 }
-
-.snoStackTrack {
-  display: flex;
-  width: max-content;
-  animation: snoStackLoop 38s linear infinite;
-}
-
+.snoStackTrack { display: flex; width: max-content; animation: snoTrack 43s linear infinite; }
 .snoStackWindow:hover .snoStackTrack { animation-play-state: paused; }
-
-@keyframes snoStackLoop {
-  to { transform: translateX(-50%); }
-}
-
+@keyframes snoTrack { to { transform: translateX(-50%); } }
 .snoStackList {
   display: flex;
-  flex: none;
-  gap: var(--chip-gap);
-  margin: 0;
-  padding: 0 var(--chip-gap) 0 0;
-}
-
-.snoStackList li {
-  display: inline-flex;
+  gap: clamp(2rem, 5vw, 5rem);
   align-items: center;
-  gap: 0.57rem;
-  min-height: 2.8rem;
-  padding: 0.32rem 0.75rem 0.32rem 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--panel);
-  font-size: 0.9rem;
-  font-weight: 630;
+  list-style: none;
+  margin: 0;
+  padding: 0 clamp(2rem, 5vw, 5rem) 0 0;
+}
+.snoStackList li {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
   white-space: nowrap;
+  font-size: clamp(1rem, 1.7vw, 1.4rem);
+  font-weight: 630;
 }
-
-.snoTechMark {
-  --chip-color: #baf4a9;
-  --chip-bg: #253b28;
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  aspect-ratio: 1;
-  border-radius: 0.3rem;
-  background: var(--chip-bg);
-  color: var(--chip-color);
-  font-size: 0.73rem;
-  font-weight: 760;
-}
-
-.snoStackList li:nth-child(4n + 1) .snoTechMark { --chip-color: #f0eee3; --chip-bg: #33362f; }
-.snoStackList li:nth-child(4n + 2) .snoTechMark { --chip-color: #b4e2ff; --chip-bg: #243846; }
-.snoStackList li:nth-child(4n + 3) .snoTechMark { --chip-color: #ffd4b9; --chip-bg: #493228; }
-
-.snoMotionToggle:checked ~ .snoStackWindow { mask-image: none; }
-
-.snoMotionToggle:checked ~ .snoStackWindow .snoStackTrack {
-  width: auto;
-  animation: none;
-}
-
-.snoMotionToggle:checked ~ .snoStackWindow .snoStackList {
-  flex: 1;
-  flex-wrap: wrap;
-  padding: 0;
-}
-
+.snoStackList svg { flex: none; fill: currentColor; }
+.snoStackList .snoNextWordmark { width: 5.5em; height: 1.35em; }
+.snoMotionToggle:checked ~ .snoStackWindow .snoStackTrack { width: auto; animation: none; }
+.snoMotionToggle:checked ~ .snoStackWindow .snoStackList { flex-wrap: wrap; gap: 1rem 2rem; padding-inline: var(--sno-gutter); }
 .snoMotionToggle:checked ~ .snoStackWindow .snoStackList[aria-hidden="true"] { display: none; }
 
-.snoServices,
+.snoServices { background: var(--sno-paper); color: #191d16; }
+.snoServicesInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.2rem 6%;
+  padding-block: clamp(4rem, 9vw, 10rem);
+}
+.snoServices h2 { font-size: clamp(3.25rem, 7.6vw, 8rem); }
+.snoServices h2 em { color: #226437; }
+.snoServiceList, .snoProcessList { margin: 0; padding: 0; list-style: none; }
+.snoServiceList li { padding-block: 1.4rem; border-block-start: 1px solid #8e9585; }
+.snoServiceList li:last-child { border-block-end: 1px solid #8e9585; }
+.snoServiceList h3, .snoProcessList h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.65vw, 2.85rem);
+  font-weight: 680;
+  line-height: 1.03;
+  letter-spacing: -.048em;
+}
+.snoServiceList p, .snoProcessList p { max-width: 36ch; margin: .6rem 0 0; }
+.snoServiceList p { color: #444d3f; }
+
 .snoProcess {
   display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
-  gap: clamp(1.25rem, 5vw, 6rem);
-  align-items: start;
-  padding-block: clamp(3.4rem, 8vw, 7.5rem);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  gap: 2.2rem 12%;
+  padding-block: clamp(4rem, 9vw, 9rem);
 }
-
-.snoServices h2,
-.snoProcess h2,
-.snoContact h2 { font-size: clamp(2.55rem, 5.2vw, 4.65rem); }
-
-.snoServiceList,
-.snoProcessList,
-.snoCaseFeatures { margin: 0; padding: 0; }
-
-.snoServiceList {
-  --service-gap: clamp(0.65rem, 2.5vw, 2rem);
-  border-block-start: 1px solid var(--line);
-}
-
-.snoServiceList li {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 0.85fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 0.5rem var(--service-gap);
-  padding: 1.1rem 0.48rem;
-  border-block-end: 1px solid var(--line);
-  transition: background-color 220ms ease;
-}
-
-.snoServiceList li:hover { background: var(--panel); }
-
-.snoServiceIcon {
-  display: grid;
-  place-items: center;
-  min-height: 2.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--panel);
-  color: var(--accent);
-}
-
-.snoServiceList h3,
-.snoProcessList h3 { margin: 0; font-size: clamp(1.14rem, 2vw, 1.55rem); line-height: 1.2; }
-
-.snoServiceList p,
-.snoProcessList p { margin: 0; color: var(--muted); }
-
-.snoProject {
-  --case-ink: #fff3df;
-  --case-muted: #e2c7b2;
-  --case-accent: #ffcb98;
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.75rem, 6vw, 7rem);
-  padding: clamp(1.3rem, 5vw, 5rem);
-  border: 1px solid #674b41;
-  border-radius: 1.15rem;
-  background:
-    radial-gradient(ellipse at 96% 15%, #744b38, transparent 72%),
-    linear-gradient(150deg, #38292b, #251e21 68%);
-  color: var(--case-ink);
-}
-
-.snoProject h2 {
-  color: var(--case-accent);
-  font-size: clamp(4.3rem, 10vw, 8.3rem);
-  font-weight: 810;
-  letter-spacing: -0.07em;
-  white-space: nowrap;
-}
-
-.snoProjectCopy p { color: var(--case-muted); }
-
-.snoProjectCopy .snoProjectLead {
-  max-width: 25ch;
-  margin-block-start: 0.65rem;
-  color: var(--case-ink);
-  font-size: clamp(1.35rem, 2.65vw, 2.25rem);
-  font-weight: 690;
-  line-height: 1.17;
-}
-
-.snoProjectLink { margin-block-start: 1rem; }
-.snoProjectLink:hover { color: var(--case-accent); }
-.snoProject a:focus-visible { outline-color: var(--case-accent); }
-
-.snoProjectFigure { margin: 0; min-width: 0; }
-
-.snoCaseDiagram {
-  overflow: hidden;
-  border: 1px solid #a47861;
-  border-radius: 0.75rem 0.75rem 1.8rem 0.75rem;
-  background: #241e21;
-  box-shadow: 0 1rem 2.5rem #160e1066;
-}
-
-.snoCaseHeader {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 3rem;
-  padding: 0.65rem clamp(0.8rem, 3vw, 1.35rem);
-  border-block-end: 1px solid #765549;
-  color: var(--case-accent);
-  font-weight: 800;
-  letter-spacing: 0.07em;
-}
-
-.snoCaseFeatures { padding: 0.3rem clamp(0.8rem, 3vw, 1.35rem); }
-
-.snoCaseFeatures li {
-  display: grid;
-  grid-template-columns: 1.35rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.85rem;
-  padding-block: 0.9rem;
-}
-
-.snoCaseFeatures li + li { border-block-start: 1px solid #503d38; }
-.snoCaseFeatures svg { color: var(--case-accent); }
-
-.snoCaseFeatures strong,
-.snoCaseFeatures span { display: block; }
-
-.snoCaseFeatures span,
-.snoProjectFigure figcaption { color: var(--case-muted); font-size: 0.86rem; }
-
-.snoProjectFigure figcaption { margin-block-start: 0.8rem; }
-
-.snoProcessList { display: grid; gap: 1.35rem; }
-
+.snoProcess h2 { font-size: clamp(3.2rem, 6.4vw, 6.8rem); }
 .snoProcessList li {
   display: grid;
-  grid-template-columns: minmax(4rem, 0.3fr) minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: 1rem;
-  padding-block-start: 0.8rem;
-  border-block-start: 1px solid var(--line);
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: .8rem;
+  border-block-start: 1px solid var(--sno-line);
+  padding-block: 1.4rem;
 }
+.snoProcessList li:last-child { border-block-end: 1px solid var(--sno-line); }
+.snoProcessList p { color: var(--sno-muted); }
+.snoStep { color: var(--sno-brand); font-size: .96rem; font-variant-numeric: tabular-nums; }
 
-.snoProcessList p { grid-column: 2; margin-block-start: 0.35rem; }
-
-.snoStep {
-  color: var(--accent);
-  font-size: 0.83rem;
-  font-weight: 690;
-}
-
-.snoContact {
+.snoContact { background: var(--sno-brand); color: #101611; }
+.snoContactInner {
   display: flex;
-  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 1.5rem 2.5rem;
-  padding: clamp(1.3rem, 5vw, 4.5rem);
-  border-radius: 0.95rem 0.95rem 2.8rem 0.95rem;
-  background: linear-gradient(115deg, #aefb91, #7bdf7f);
-  color: #132618;
+  gap: 1.5rem;
+  padding-block: clamp(3rem, 6vw, 6rem);
 }
+.snoContact h2 { font-size: clamp(3.25rem, 8vw, 8rem); }
+.snoContactLink { flex-shrink: 0; background: #132218; color: #e3f6e6; }
+.snoContactLink:hover { background: #21442b; }
+.snoLanding .snoContactLink:focus-visible { outline-color: #101611; }
+.snoLanding .snoPrimaryLink:focus-visible { outline-color: var(--sno-ink); }
+.snoFooter { flex-wrap: wrap; padding-block: .8rem; }
+.snoFooter p { margin: 0; color: var(--sno-muted); }
 
-.snoContact p { color: #20442b; }
-
-.snoContactLink {
-  position: relative;
-  border-color: #132618;
-  background: #132618;
-  color: #e3ffdc;
+@media (max-width: 57rem) {
+  .snoContactInner { flex-direction: column; align-items: start; }
 }
-
-.snoContactLink:hover { background: #254b30; }
-.snoContact .snoContactLink:focus-visible { outline-color: #132618; }
-
-.snoFooter {
-  margin-block-start: clamp(2.8rem, 7vw, 6rem);
-  border-block-start: 1px solid var(--line);
-  color: var(--muted);
+@media (max-width: 48rem) {
+  .snoHero {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "art" "copy" "project";
+    grid-template-rows: auto;
+    padding-block-start: 3rem;
+  }
+  .snoHero h1 { font-size: clamp(3.65rem, 13vw, 6.75rem); }
+  .snoHeroArt {
+    position: relative;
+    grid-area: art;
+    inset: auto;
+    height: clamp(14rem, 65vw, 27rem);
+    margin-block-start: -1rem;
+  }
+  .snoHeroOrbit { width: min(92%, 28rem); }
+  .snoHeroObject { width: min(62%, 21rem, 44vh); }
+  .snoHeroCopy { margin-block-start: .75rem; }
+  .snoProjectHeading { align-items: start; grid-template-columns: minmax(0, 1fr); }
+  .snoProjectCaption, .snoServicesInner, .snoProcess { grid-template-columns: minmax(0, 1fr); }
 }
-
-.snoFooterInner { flex-wrap: wrap; padding-block: 0.65rem; }
-.snoFooter p { margin: 0; }
-
-@media (max-width: 64rem) {
-  .snoServices,
-  .snoProcess { grid-template-columns: minmax(0, 1fr); }
-
-  .snoServices h2,
-  .snoProcess h2 { text-wrap: initial; }
-}
-
-@media (max-width: 47rem) {
-  .snoHero,
-  .snoProject { grid-template-columns: minmax(0, 1fr); }
-
-  .snoHeroArt { aspect-ratio: 1.6; }
-
-  .snoHero h1 { font-size: clamp(2.8rem, 10.5vw, 4.9rem); }
-  .snoHeroCopy p { max-width: 36ch; }
-  .snoHeroActions { margin-block-start: 1.15rem; }
-  .snoArtSymbol { width: 57%; }
-}
-
 @media (max-width: 35rem) {
-  .snoHeaderInner { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 0.45rem; }
-  .snoNavigation { grid-row: 2; grid-column: 1 / -1; border-block-start: 1px solid var(--line); }
-  .snoNavigation a { font-size: 0.88rem; }
-
-  .snoServiceList li { grid-template-columns: 2.5rem minmax(0, 1fr); }
-  .snoServiceList h3 { align-self: center; }
-  .snoServiceList p { grid-column: 2; }
-
-  .snoProject h2 { font-size: clamp(3.25rem, 16vw, 5rem); }
-  .snoContact { border-end-end-radius: 1.65rem; }
+  .snoHeaderInner { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; padding-block-start: .65rem; }
+  .snoHeaderContact { display: none; }
+  .snoNavigation { border-block-start: 1px solid var(--sno-line); font-size: .9rem; }
+  .snoHero { grid-template-areas: "title" "copy" "art" "project"; }
+  .snoHeroCopy { margin-block: 1.4rem .75rem; }
+  .snoHeroArt { margin-block-start: 0; }
+  .snoCaseScene { aspect-ratio: 1.45; }
+  .snoCaseDesktop { inset: 16% auto auto 8%; width: 82%; }
+  .snoCasePhone { width: 26%; inset-inline-end: 9%; }
+  .snoCaseModuleTitle svg, .snoCasePhone div svg { width: 11px; height: 11px; }
+  .snoStack h2 { font-size: .83rem; }
+  .snoMotionControl { font-size: .78rem; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   html:has(.snoLanding) { scroll-behavior: auto; }
-  .snoLanding *,
-  .snoLanding *::before,
-  .snoLanding *::after { transition: none; }
-
-  .snoMotionToggle,
-  .snoMotionControl,
-  .snoStackList[aria-hidden="true"] { display: none; }
-
-  .snoStackWindow { mask-image: none; }
-
-  .snoStackTrack {
-    width: auto;
-    animation: none;
-  }
-
-  .snoStackList {
-    flex: 1;
-    flex-wrap: wrap;
-    padding: 0;
-  }
+  .snoHeroObject { transform: none; transition: none; }
+  .snoHeroVolume { animation: none; }
+  .snoMotionToggle, .snoMotionControl, .snoStackList[aria-hidden="true"] { display: none; }
+  .snoStackTrack { width: auto; animation: none; }
+  .snoStackList { flex-wrap: wrap; gap: 1rem 2rem; padding-inline: var(--sno-gutter); }
 }
+

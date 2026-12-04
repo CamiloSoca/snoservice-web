@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="95 14 495 642">
+  <!-- Front contour from snoservice-isotipo.svg. Side faces project it 38 by 24 units. -->
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#dbffb3"/>
+      <stop offset=".36" stop-color="#6ef49b"/>
+      <stop offset=".76" stop-color="#25dc69"/>
+      <stop offset="1" stop-color="#159f54"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#edffd7"/>
+      <stop offset=".65" stop-color="#4ae383"/>
+      <stop offset="1" stop-color="#187e42"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round">
+    <path fill="#0e4b2d" transform="translate(38 24)" d="M320 40 522 156v58L185 446l135 78 136-78v-69l-62-36 55-45 73 42v146L320 600 118 484v-62l206-143 131-95-135-78-136 78v64l70 40-55 44-81-47V156Z"/>
+    <path fill="#126837" d="M522 156 522 214 560 238 560 180Z"/>
+    <path fill="#126837" d="M522 214 185 446 223 470 560 238Z"/>
+    <path fill="#0e4b2d" d="M456 377 394 341 432 365 494 401Z"/>
+    <path fill="#126837" d="M522 338 522 484 560 508 560 362Z"/>
+    <path fill="#126837" d="M522 484 320 600 358 624 560 508Z"/>
+    <path fill="#0e4b2d" d="M320 600 118 484 156 508 358 624Z"/>
+    <path fill="#0e4b2d" d="M455 184 320 106 358 130 493 208Z"/>
+    <path fill="#126837" d="M320 106 184 184 222 208 358 130Z"/>
+    <path fill="#126837" d="M184 184 184 248 222 272 222 208Z"/>
+    <path fill="#126837" d="M254 288 199 332 237 356 292 312Z"/>
+    <path fill="#0e4b2d" d="M199 332 118 285 156 309 237 356Z"/>
+    <path fill="url(#face)" stroke="url(#edge)" stroke-width="3" d="M320 40 522 156v58L185 446l135 78 136-78v-69l-62-36 55-45 73 42v146L320 600 118 484v-62l206-143 131-95-135-78-136 78v64l70 40-55 44-81-47V156Z"/>
+  </g>
+</svg>
