@@ -47,530 +47,622 @@ body {
 
 /* SNOSERVICE PUBLIC LANDING ONLY: distinct sno* class names preserve /admin styling. */
 .snoLanding {
-  --base: #121212;
-  --panel: #18181b;
-  --raised: #202326;
-  --accent: #1ecb62;
-  --text: #f5f7f5;
-  --muted: #b8c1bb;
-  --line: #383e3a;
-  --gutter: clamp(1.25rem, 5vw, 5rem);
-  --width: 84rem;
+  --base: #101411;
+  --panel: #171e19;
+  --accent: #92f77f;
+  --ink: #f4f9ef;
+  --muted: #b7c7b9;
+  --line: #34443a;
+  --brand-image: url("/snoservice-isotipo.svg");
+  --gutter: clamp(1rem, 5vw, 5rem);
   min-height: 100vh;
   background: var(--base);
-  color: var(--text);
-  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
   line-height: 1.55;
 }
 
-.snoLanding ::selection {
-  background: var(--accent);
-  color: var(--base);
-}
+.snoLanding ::selection { background: var(--accent); color: var(--base); }
 
-.snoLanding a:focus-visible {
+.snoLanding :is(a, main):focus-visible,
+.snoMotionToggle:focus-visible + .snoMotionControl {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
+.snoLanding :is(section, main)[id] { scroll-margin-block-start: 1.5rem; }
+
 .snoContainer,
 .snoHeaderInner,
 .snoFooterInner {
-  width: min(100%, var(--width));
+  width: min(100%, 92rem);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
 .snoSkipLink {
   position: absolute;
-  z-index: 2;
-  top: 0.75rem;
-  left: var(--gutter);
-  padding: 0.75rem 1rem;
-  transform: translateY(-200%);
+  z-index: 3;
+  inset: 0.75rem auto auto var(--gutter);
+  padding: 0.65rem 1rem;
+  transform: translateY(-220%);
   background: var(--accent);
   color: var(--base);
   font-weight: 700;
 }
 
-.snoSkipLink:focus {
-  transform: translateY(0);
-}
+.snoSkipLink:focus { transform: none; }
 
-.snoHeader {
-  border-block-end: 1px solid var(--line);
-}
+.snoHeader { border-block-end: 1px solid var(--line); }
 
 .snoHeaderInner,
 .snoFooterInner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  column-gap: 1rem;
-}
-
-.snoHeaderInner {
+  gap: 0.5rem 1.5rem;
   min-height: 5rem;
 }
 
 .snoWordmark,
 .snoHeaderContact,
-.snoNavigation a,
 .snoPrimaryLink,
 .snoTextLink,
-.snoProjectLink {
+.snoProjectLink,
+.snoContactLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  width: fit-content;
   min-height: 2.75rem;
-}
-
-.snoWordmark {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-}
-
-.snoBrandMark,
-.snoHeroMark {
-  background: url("/logo.png") center / 190% no-repeat;
-  mix-blend-mode: screen;
-}
-
-.snoBrandMark {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.4rem;
-}
-
-.snoNavigation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem clamp(1rem, 3vw, 2.75rem);
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.snoNavigation a:hover,
-.snoFooter a:hover,
-.snoTextLink:hover,
-.snoProjectLink:hover {
-  color: var(--accent);
-}
-
-.snoHeaderContact {
-  justify-content: center;
-  padding-inline: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
-  font-size: 0.875rem;
   font-weight: 650;
 }
 
-.snoHeaderContact:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.snoLanding a svg { flex: none; }
+
+.snoWordmark {
+  color: var(--ink);
+  font-size: clamp(1.04rem, 2vw, 1.38rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
 }
+
+.snoBrandMark {
+  width: 1.85rem;
+  aspect-ratio: 1;
+  background: var(--brand-image) center / contain no-repeat;
+}
+
+.snoNavigation { display: flex; flex-wrap: wrap; column-gap: clamp(0.9rem, 3vw, 2.8rem); }
+
+.snoNavigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.snoNavigation a:hover, .snoTextLink:hover { color: var(--accent); }
+
+.snoHeaderContact {
+  padding-inline: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+}
+
+.snoHeaderContact:hover { border-color: var(--accent); }
 
 .snoHero {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2rem, 6vw, 6.5rem);
-  padding-block: clamp(4rem, 8vw, 7.5rem);
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  padding-block: clamp(2.75rem, 5.6vw, 6rem);
 }
 
 .snoHero h1,
 .snoServices h2,
 .snoProject h2,
+.snoProcess h2,
 .snoContact h2 {
   margin: 0;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
+  font-weight: 730;
+  letter-spacing: -0.047em;
+  line-height: 0.99;
+  text-wrap: balance;
 }
 
-.snoHero h1 {
-  font-size: clamp(3.4rem, 7.5vw, 7.25rem);
-}
+.snoHero h1 { font-size: clamp(2.95rem, 6.4vw, 6.1rem); }
 
-.snoHero h1 em {
+.snoHero h1 span {
   display: block;
-  margin-block-start: 0.2em;
-  font: italic 400 0.63em / 1.08 Georgia, "Times New Roman", serif;
-  letter-spacing: -0.04em;
+  margin-block-start: 0.17em;
   color: var(--accent);
+  font: italic 400 0.76em / 1.05 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.055em;
 }
 
 .snoHeroCopy p,
 .snoProjectCopy p,
 .snoContact p {
   max-width: 44ch;
-  margin: 1.5rem 0 0;
+  margin: clamp(1rem, 2.5vw, 1.65rem) 0 0;
   color: var(--muted);
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
 }
 
-.snoHeroActions,
-.snoContactActions {
+.snoHeroActions {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.65rem 1.2rem;
   align-items: center;
-  gap: 0.75rem 1.5rem;
-  margin-block-start: 1.9rem;
+  margin-block-start: 1.65rem;
 }
 
-.snoPrimaryLink {
-  justify-content: center;
-  gap: 0.9rem;
+.snoPrimaryLink,
+.snoContactLink {
+  justify-content: space-between;
   min-height: 3.25rem;
-  padding-inline: 1.1rem;
-  border-radius: 0.4rem;
+  padding-inline: 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
   background: var(--accent);
   color: var(--base);
-  font-weight: 750;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-.snoPrimaryLink:hover {
-  background: #55eb91;
-}
+.snoPrimaryLink:hover { background: #bbffa9; }
 
 .snoTextLink,
 .snoProjectLink {
-  font-weight: 650;
   text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.26em;
 }
 
 .snoHeroArt {
   position: relative;
   display: grid;
   isolation: isolate;
-  overflow: hidden;
   place-items: center;
-  aspect-ratio: 1.09;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
+  overflow: hidden;
+  aspect-ratio: 1.18;
+  border: 1px solid #496552;
+  border-radius: 1.15rem 1.15rem 3.6rem 1.15rem;
   background:
-    linear-gradient(#ffffff09 1px, transparent 1px) center / 9% 9%,
-    linear-gradient(90deg, #ffffff09 1px, transparent 1px) center / 9% 9%,
-    radial-gradient(ellipse at 55% 48%, #172b1e, var(--panel) 76%);
+    radial-gradient(ellipse at 59% 43%, #46985655, transparent 68%),
+    linear-gradient(146deg, #203c29, #0b1710 72%);
+  box-shadow: 0 1.5rem 3.5rem #03080565;
 }
 
-.snoOrbit,
-.snoOrbitInner {
+.snoHeroArt::before {
   position: absolute;
-  aspect-ratio: 1;
-  border: 1px solid #1ecb625c;
-  border-radius: 50%;
-}
-
-.snoOrbit {
-  width: 79%;
-  border-inline-color: #1ecb62a3;
-  transform: rotate(-29deg);
-}
-
-.snoOrbitInner {
-  width: 64%;
-  border-color: #1ecb6247;
-  border-block-style: dashed;
-  transform: rotate(-29deg);
-}
-
-.snoHeroMark {
-  width: 61%;
-  aspect-ratio: 1;
-  background-size: 168%;
-  mask-image: radial-gradient(ellipse, #000 57%, transparent 75%);
-}
-
-.snoOrbitPointTop,
-.snoOrbitPointBottom {
-  position: absolute;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.snoOrbitPointTop {
-  top: 17%;
-  right: 24%;
-}
-
-.snoOrbitPointBottom {
-  bottom: 21%;
-  left: 19%;
-}
-
-.snoServices,
-.snoProject,
-.snoStack,
-.snoContact {
-  scroll-margin-block-start: 1.25rem;
-}
-
-.snoServices {
-  padding-block: clamp(2.75rem, 6vw, 5rem);
-  border-block-start: 1px solid var(--line);
-}
-
-.snoServices h2,
-.snoContact h2 {
-  font-size: clamp(2.2rem, 5vw, 4.15rem);
-  text-wrap: balance;
-}
-
-.snoServiceList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3vw, 3rem);
-  margin: 2rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.snoServiceList li {
-  border-block-start: 1px solid var(--line);
-  padding-block-start: 1.15rem;
-}
-
-.snoServiceList h3 {
-  margin: 0;
-  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-}
-
-.snoServiceList p {
-  max-width: 35ch;
-  margin: 0.45rem 0 0;
-  color: var(--muted);
-}
-
-.snoProject {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
-  padding: clamp(1.25rem, 5vw, 4.25rem);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--panel);
-}
-
-.snoProject h2 {
-  color: var(--accent);
-  font-size: clamp(3.75rem, 9vw, 7rem);
-}
-
-.snoProjectCopy .snoProjectLead {
-  max-width: 24ch;
-  margin-block-start: 0.9rem;
-  color: var(--text);
-  font-size: clamp(1.25rem, 2.8vw, 2rem);
-  font-weight: 650;
-  line-height: 1.15;
-}
-
-.snoProjectCopy p {
-  margin-block-start: 1rem;
-}
-
-.snoProjectLink {
-  margin-block-start: 1rem;
-}
-
-.snoProjectFigure {
-  margin: 0;
-}
-
-.snoCaseDiagram {
-  display: grid;
-  position: relative;
-  gap: 1.4rem;
-  padding: clamp(1rem, 4vw, 2.5rem);
-  border-radius: 0.8rem;
-  background: var(--raised);
-}
-
-.snoCaseDiagram::before {
+  z-index: -1;
+  inset: 0;
+  background-image: linear-gradient(#a2efa12d 1px, transparent 1px),
+    linear-gradient(90deg, #a2efa12d 1px, transparent 1px);
+  background-position: center;
+  background-size: clamp(1.25rem, 3.4vw, 3rem) clamp(1.25rem, 3.4vw, 3rem);
+  mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
   content: "";
+}
+
+.snoArtFrame,
+.snoArtBand,
+.snoArtTrace,
+.snoArtSymbol { grid-area: 1 / 1; }
+
+.snoArtFrame {
   position: absolute;
-  inset-block: 24% 24%;
-  left: calc(clamp(1rem, 4vw, 2.5rem) + 1.5rem + 1px);
-  border-inline-start: 1px dashed var(--accent);
+  inset: 7%;
+  border: 1px solid #c3ffbf32;
+  border-radius: 0.35rem 0.35rem 2rem 0.35rem;
 }
 
-.snoCaseBlock {
+.snoArtBand {
+  position: absolute;
+  width: 155%;
+  height: 34%;
+  border-block: 1px solid #a5f4aa4d;
+  transform: rotate(-36deg);
+  background: linear-gradient(90deg, transparent, #77e97b27, transparent);
+}
+
+.snoArtTrace {
+  position: absolute;
+  inset: 6% 20%;
+  border: 1px dashed #b4ffb66b;
+  clip-path: polygon(0 0, 100% 0, 100% 13%, 90% 13%, 90% 87%, 100% 87%, 100% 100%, 0 100%, 0 87%, 10% 87%, 10% 13%, 0 13%);
+}
+
+.snoArtSymbol {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: var(--panel);
-}
-
-.snoCaseBlock svg {
-  flex: none;
-  color: var(--accent);
-}
-
-.snoCaseBlock strong,
-.snoCaseBlock span {
-  display: block;
-}
-
-.snoCaseBlock span,
-.snoProjectFigure figcaption {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.snoProjectFigure figcaption {
-  margin-block-start: 0.65rem;
+  width: 76%;
+  max-height: 86%;
+  aspect-ratio: 1;
+  background: var(--brand-image) center / contain no-repeat;
+  filter: drop-shadow(0.3rem 0.65rem 0 #063c23) drop-shadow(0 1rem 1.1rem #07140ccc);
 }
 
 .snoStack {
+  --chip-gap: 0.65rem;
   display: grid;
-  grid-template-columns: minmax(12rem, 0.55fr) minmax(0, 1fr);
-  gap: 1rem 2rem;
-  padding-block: clamp(2.5rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  padding-block: 0.3rem 1.2rem;
+  border-block: 1px solid var(--line);
 }
 
-.snoStack h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 650;
-}
+.snoStack h2 { margin: 0; font-size: 0.96rem; font-weight: 650; }
 
-.snoStack ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem 1.25rem;
-  margin: 0;
+.snoMotionToggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.snoMotionControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
   color: var(--muted);
-  list-style: none;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.snoMotionControl:hover { color: var(--ink); }
+
+.snoMotionIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.snoMotionIcon::before {
+  width: 0.45rem;
+  height: 0.52rem;
+  border-inline: 2px solid currentColor;
+  content: "";
+}
+
+.snoMotionToggle:checked + .snoMotionControl .snoMotionIcon {
+  background: var(--accent);
+  color: var(--base);
+}
+
+.snoMotionToggle:checked + .snoMotionControl .snoMotionIcon::before {
+  border: 0;
+  background: currentColor;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+
+.snoStackWindow {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent);
+}
+
+.snoStackTrack {
+  display: flex;
+  width: max-content;
+  animation: snoStackLoop 38s linear infinite;
+}
+
+.snoStackWindow:hover .snoStackTrack { animation-play-state: paused; }
+
+@keyframes snoStackLoop {
+  to { transform: translateX(-50%); }
+}
+
+.snoStackList {
+  display: flex;
+  flex: none;
+  gap: var(--chip-gap);
+  margin: 0;
+  padding: 0 var(--chip-gap) 0 0;
+}
+
+.snoStackList li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.57rem;
+  min-height: 2.8rem;
+  padding: 0.32rem 0.75rem 0.32rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  font-size: 0.9rem;
+  font-weight: 630;
+  white-space: nowrap;
+}
+
+.snoTechMark {
+  --chip-color: #baf4a9;
+  --chip-bg: #253b28;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  border-radius: 0.3rem;
+  background: var(--chip-bg);
+  color: var(--chip-color);
+  font-size: 0.73rem;
+  font-weight: 760;
+}
+
+.snoStackList li:nth-child(4n + 1) .snoTechMark { --chip-color: #f0eee3; --chip-bg: #33362f; }
+.snoStackList li:nth-child(4n + 2) .snoTechMark { --chip-color: #b4e2ff; --chip-bg: #243846; }
+.snoStackList li:nth-child(4n + 3) .snoTechMark { --chip-color: #ffd4b9; --chip-bg: #493228; }
+
+.snoMotionToggle:checked ~ .snoStackWindow { mask-image: none; }
+
+.snoMotionToggle:checked ~ .snoStackWindow .snoStackTrack {
+  width: auto;
+  animation: none;
+}
+
+.snoMotionToggle:checked ~ .snoStackWindow .snoStackList {
+  flex: 1;
+  flex-wrap: wrap;
+  padding: 0;
+}
+
+.snoMotionToggle:checked ~ .snoStackWindow .snoStackList[aria-hidden="true"] { display: none; }
+
+.snoServices,
+.snoProcess {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(1.25rem, 5vw, 6rem);
+  align-items: start;
+  padding-block: clamp(3.4rem, 8vw, 7.5rem);
+}
+
+.snoServices h2,
+.snoProcess h2,
+.snoContact h2 { font-size: clamp(2.55rem, 5.2vw, 4.65rem); }
+
+.snoServiceList,
+.snoProcessList,
+.snoCaseFeatures { margin: 0; padding: 0; }
+
+.snoServiceList {
+  --service-gap: clamp(0.65rem, 2.5vw, 2rem);
+  border-block-start: 1px solid var(--line);
+}
+
+.snoServiceList li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem var(--service-gap);
+  padding: 1.1rem 0.48rem;
+  border-block-end: 1px solid var(--line);
+  transition: background-color 220ms ease;
+}
+
+.snoServiceList li:hover { background: var(--panel); }
+
+.snoServiceIcon {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.snoServiceList h3,
+.snoProcessList h3 { margin: 0; font-size: clamp(1.14rem, 2vw, 1.55rem); line-height: 1.2; }
+
+.snoServiceList p,
+.snoProcessList p { margin: 0; color: var(--muted); }
+
+.snoProject {
+  --case-ink: #fff3df;
+  --case-muted: #e2c7b2;
+  --case-accent: #ffcb98;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 6vw, 7rem);
+  padding: clamp(1.3rem, 5vw, 5rem);
+  border: 1px solid #674b41;
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(ellipse at 96% 15%, #744b38, transparent 72%),
+    linear-gradient(150deg, #38292b, #251e21 68%);
+  color: var(--case-ink);
+}
+
+.snoProject h2 {
+  color: var(--case-accent);
+  font-size: clamp(4.3rem, 10vw, 8.3rem);
+  font-weight: 810;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+
+.snoProjectCopy p { color: var(--case-muted); }
+
+.snoProjectCopy .snoProjectLead {
+  max-width: 25ch;
+  margin-block-start: 0.65rem;
+  color: var(--case-ink);
+  font-size: clamp(1.35rem, 2.65vw, 2.25rem);
+  font-weight: 690;
+  line-height: 1.17;
+}
+
+.snoProjectLink { margin-block-start: 1rem; }
+.snoProjectLink:hover { color: var(--case-accent); }
+.snoProject a:focus-visible { outline-color: var(--case-accent); }
+
+.snoProjectFigure { margin: 0; min-width: 0; }
+
+.snoCaseDiagram {
+  overflow: hidden;
+  border: 1px solid #a47861;
+  border-radius: 0.75rem 0.75rem 1.8rem 0.75rem;
+  background: #241e21;
+  box-shadow: 0 1rem 2.5rem #160e1066;
+}
+
+.snoCaseHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3rem;
+  padding: 0.65rem clamp(0.8rem, 3vw, 1.35rem);
+  border-block-end: 1px solid #765549;
+  color: var(--case-accent);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.snoCaseFeatures { padding: 0.3rem clamp(0.8rem, 3vw, 1.35rem); }
+
+.snoCaseFeatures li {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem;
+  padding-block: 0.9rem;
+}
+
+.snoCaseFeatures li + li { border-block-start: 1px solid #503d38; }
+.snoCaseFeatures svg { color: var(--case-accent); }
+
+.snoCaseFeatures strong,
+.snoCaseFeatures span { display: block; }
+
+.snoCaseFeatures span,
+.snoProjectFigure figcaption { color: var(--case-muted); font-size: 0.86rem; }
+
+.snoProjectFigure figcaption { margin-block-start: 0.8rem; }
+
+.snoProcessList { display: grid; gap: 1.35rem; }
+
+.snoProcessList li {
+  display: grid;
+  grid-template-columns: minmax(4rem, 0.3fr) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 1rem;
+  padding-block-start: 0.8rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.snoProcessList p { grid-column: 2; margin-block-start: 0.35rem; }
+
+.snoStep {
+  color: var(--accent);
+  font-size: 0.83rem;
+  font-weight: 690;
 }
 
 .snoContact {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(max-content, 1fr);
-  align-items: center;
-  gap: 1.5rem 2rem;
-  padding-block: clamp(2.75rem, 7vw, 6rem);
-  border-block-start: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  padding: clamp(1.3rem, 5vw, 4.5rem);
+  border-radius: 0.95rem 0.95rem 2.8rem 0.95rem;
+  background: linear-gradient(115deg, #aefb91, #7bdf7f);
+  color: #132618;
 }
 
-.snoContact p {
-  margin-block-start: 0.9rem;
+.snoContact p { color: #20442b; }
+
+.snoContactLink {
+  position: relative;
+  border-color: #132618;
+  background: #132618;
+  color: #e3ffdc;
 }
 
-.snoContactActions {
-  justify-content: flex-end;
-  margin: 0;
-}
+.snoContactLink:hover { background: #254b30; }
+.snoContact .snoContactLink:focus-visible { outline-color: #132618; }
 
 .snoFooter {
+  margin-block-start: clamp(2.8rem, 7vw, 6rem);
   border-block-start: 1px solid var(--line);
-}
-
-.snoFooterInner {
-  row-gap: 0.45rem;
-  padding-block: 1.1rem;
   color: var(--muted);
-  font-size: 0.9375rem;
 }
 
-.snoFooterInner p {
-  margin: 0;
+.snoFooterInner { flex-wrap: wrap; padding-block: 0.65rem; }
+.snoFooter p { margin: 0; }
+
+@media (max-width: 64rem) {
+  .snoServices,
+  .snoProcess { grid-template-columns: minmax(0, 1fr); }
+
+  .snoServices h2,
+  .snoProcess h2 { text-wrap: initial; }
 }
 
-.snoFooter .snoWordmark {
-  color: var(--text);
-}
-
-@media (max-width: 60rem) {
-  .snoContact {
-    grid-template-columns: 1fr;
-  }
-
-  .snoContactActions {
-    justify-content: start;
-  }
-}
-
-@media (max-width: 46rem) {
+@media (max-width: 47rem) {
   .snoHero,
-  .snoProject,
-  .snoStack {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .snoProject { grid-template-columns: minmax(0, 1fr); }
 
-  .snoHero {
-    padding-block: 2.75rem 3rem;
-  }
+  .snoHeroArt { aspect-ratio: 1.6; }
 
-  .snoHero h1 {
-    font-size: clamp(3rem, 13.8vw, 5.5rem);
-  }
-
-  .snoHeroArt {
-    aspect-ratio: 1.42;
-  }
-
-  .snoOrbit {
-    width: 64%;
-  }
-
-  .snoOrbitInner {
-    width: 53%;
-  }
-
-  .snoHeroMark {
-    width: 51%;
-  }
-
-  .snoOrbitPointTop {
-    right: 28%;
-  }
-
-  .snoOrbitPointBottom {
-    left: 24%;
-  }
-
-  .snoServiceList {
-    grid-template-columns: 1fr;
-  }
+  .snoHero h1 { font-size: clamp(2.8rem, 10.5vw, 4.9rem); }
+  .snoHeroCopy p { max-width: 36ch; }
+  .snoHeroActions { margin-block-start: 1.15rem; }
+  .snoArtSymbol { width: 57%; }
 }
 
-@media (max-width: 38rem) {
-  .snoHeaderInner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 0.65rem;
-    padding-block: 0.45rem;
-  }
+@media (max-width: 35rem) {
+  .snoHeaderInner { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 0.45rem; }
+  .snoNavigation { grid-row: 2; grid-column: 1 / -1; border-block-start: 1px solid var(--line); }
+  .snoNavigation a { font-size: 0.88rem; }
 
-  .snoHeaderInner .snoWordmark {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
+  .snoServiceList li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .snoServiceList h3 { align-self: center; }
+  .snoServiceList p { grid-column: 2; }
 
-  .snoNavigation {
-    column-gap: clamp(0.45rem, 2vw, 0.9rem);
-    font-size: 0.875rem;
-  }
+  .snoProject h2 { font-size: clamp(3.25rem, 16vw, 5rem); }
+  .snoContact { border-end-end-radius: 1.65rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(.snoLanding) {
-    scroll-behavior: auto;
+  html:has(.snoLanding) { scroll-behavior: auto; }
+  .snoLanding *,
+  .snoLanding *::before,
+  .snoLanding *::after { transition: none; }
+
+  .snoMotionToggle,
+  .snoMotionControl,
+  .snoStackList[aria-hidden="true"] { display: none; }
+
+  .snoStackWindow { mask-image: none; }
+
+  .snoStackTrack {
+    width: auto;
+    animation: none;
+  }
+
+  .snoStackList {
+    flex: 1;
+    flex-wrap: wrap;
+    padding: 0;
   }
 }
