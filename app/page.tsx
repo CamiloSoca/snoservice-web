@@ -1,10 +1,10 @@
-﻿import {
-  ArrowDown, ArrowUpRight, CalendarDays, Clock3, Globe, LayoutDashboard,
-  Scissors, Wallet, Workflow,
-} from "lucide-react";
+import { ArrowDown, ArrowUpRight, CalendarDays, Clock3, Scissors, Wallet } from "lucide-react";
 import type { Metadata } from "next";
+import HeroArtwork from "./hero-artwork";
 
 export const metadata: Metadata = {
+  title: "SNOSERVICE | Software a medida en Uruguay",
+  description: "Diseñamos y desarrollamos sitios web, sistemas de gestión y automatizaciones para negocios en Uruguay.",
   icons: { icon: { url: "/snoservice-isotipo.svg", type: "image/svg+xml", sizes: "any" } },
 };
 
@@ -15,41 +15,32 @@ const caseUrl = "https://13-cut.snoservice.uy";
 
 const services = [
   {
-    title: "Páginas web",
+    title: "Sitios web",
     description: "Mostrá lo que hacés en un sitio claro, rápido y fácil de usar desde el celular.",
-    icon: Globe,
   },
   {
     title: "Sistemas de gestión",
     description: "Reuní tu agenda, tus reservas y la operación diaria en un sistema hecho para tu negocio.",
-    icon: LayoutDashboard,
   },
   {
     title: "Automatización",
     description: "Conectá las herramientas que ya usás y ahorrá tiempo en tareas repetitivas.",
-    icon: Workflow,
   },
 ];
 
 const technologies = [
-  ["Next.js", "N"],
-  ["React", "⚛"],
-  ["TypeScript", "TS"],
-  ["Node.js", "JS"],
-  ["PostgreSQL", "PG"],
-  ["Supabase", "SB"],
-  ["Cloudflare", "CF"],
-  ["Vercel", "▲"],
-  ["Python", "Py"],
-  ["Tailwind CSS", "TW"],
+  ["Next.js", "nextjs"],
+  ["React", "react"],
+  ["TypeScript", "typescript"],
+  ["Node.js", "nodejs"],
+  ["PostgreSQL", "postgresql"],
+  ["Supabase", "supabase"],
+  ["Cloudflare", "cloudflare"],
+  ["Vercel", "vercel"],
+  ["Python", "python"],
+  ["Tailwind CSS", "tailwindcss"],
   ["n8n", "n8n"],
-];
-
-const projectFeatures = [
-  { title: "Reservas online", description: "Los clientes eligen su turno.", icon: CalendarDays },
-  { title: "Horarios", description: "Una agenda para cada barbero.", icon: Clock3 },
-  { title: "Comisiones y gastos", description: "Registro de la operación diaria.", icon: Wallet },
-];
+] as const;
 
 const process = [
   { title: "Entendemos tu negocio", description: "Nos contás cómo trabajás y qué querés mejorar." },
@@ -61,7 +52,7 @@ function Wordmark() {
   return (
     <a className="snoWordmark" href="#inicio" aria-label="SNOSERVICE, inicio">
       <span className="snoBrandMark" aria-hidden="true" />
-      <span>snoservice</span>
+      snoservice
     </a>
   );
 }
@@ -70,7 +61,7 @@ function WhatsAppLink({ className, children }: { className: string; children: st
   return (
     <a className={className} href={whatsappUrl} target="_blank" rel="noopener noreferrer">
       {children}
-      <ArrowUpRight aria-hidden="true" size={18} />
+      <ArrowUpRight aria-hidden="true" size={19} />
     </a>
   );
 }
@@ -79,9 +70,17 @@ function TechnologyList({ duplicate = false }: { duplicate?: boolean }) {
   return (
     <ul className="snoStackList" role="list" aria-hidden={duplicate || undefined}>
       {technologies.map(([name, mark]) => (
-        <li key={name}>
-          <span className="snoTechMark" aria-hidden="true">{mark}</span>
-          {name}
+        <li key={mark}>
+          <svg
+            className={mark === "nextjs" ? "snoNextWordmark" : undefined}
+            aria-hidden="true"
+            width="32"
+            height="32"
+            viewBox={mark === "nextjs" ? "0 0 394 80" : "0 0 24 24"}
+          >
+            <use href={`/sno-technology-marks.svg#${mark}`} />
+          </svg>
+          <span className={mark === "nextjs" ? "snoVisuallyHidden" : undefined}>{name}</span>
         </li>
       ))}
     </ul>
@@ -91,18 +90,69 @@ function TechnologyList({ duplicate = false }: { duplicate?: boolean }) {
 function TechnologyMarquee() {
   return (
     <section className="snoStack" id="stack" aria-labelledby="titulo-tecnologias">
-      <h2 id="titulo-tecnologias">Tecnologías que usamos</h2>
-      <input className="snoMotionToggle" id="pausar-tecnologias" type="checkbox" />
-      <label className="snoMotionControl" htmlFor="pausar-tecnologias">
-        <span className="snoMotionIcon" aria-hidden="true" />
-        Pausar movimiento
-      </label>
-      <div className="snoStackWindow">
-        <div className="snoStackTrack">
-          <TechnologyList />
-          <TechnologyList duplicate />
+      <div className="snoStackInner">
+        <h2 id="titulo-tecnologias">Tecnologías que usamos</h2>
+        <input className="snoMotionToggle" id="pausar-tecnologias" type="checkbox" />
+        <label className="snoMotionControl" htmlFor="pausar-tecnologias">
+          Pausar movimiento
+        </label>
+        <div className="snoStackWindow">
+          <div className="snoStackTrack">
+            <TechnologyList />
+            <TechnologyList duplicate />
+          </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+function FeaturedProject() {
+  return (
+    <section className="snoProject snoContainer" id="proyectos" aria-labelledby="titulo-proyecto">
+      <div className="snoProjectHeading">
+        <div>
+          <p className="snoProjectCategory">Proyecto · Barbería</p>
+          <h2 id="titulo-proyecto">13 CUT</h2>
+        </div>
+        <a className="snoProjectLink" href={caseUrl} target="_blank" rel="noopener noreferrer">
+          Visitar 13 CUT <ArrowUpRight aria-hidden="true" size={20} />
+        </a>
+      </div>
+
+      <figure className="snoProjectFigure">
+        <div className="snoCaseScene" aria-hidden="true">
+          <div className="snoCaseDesktop">
+            <div className="snoCaseBar">
+              <span><Scissors size={17} /> 13 CUT</span>
+              <span>Gestión</span>
+            </div>
+            <div className="snoCaseDashboard">
+              <div className="snoCaseAgenda">
+                <div className="snoCaseModuleTitle"><CalendarDays size={17} /> Agenda por barbero</div>
+                <div className="snoCaseCalendar">
+                  {Array.from({ length: 20 }, (_, index) => <span key={index} />)}
+                </div>
+              </div>
+              <div className="snoCaseLedger">
+                <div className="snoCaseModuleTitle"><Wallet size={17} /> Registro diario</div>
+                <span>Comisiones</span>
+                <span>Gastos</span>
+              </div>
+            </div>
+          </div>
+          <div className="snoCasePhone">
+            <Scissors size={25} />
+            <strong>13 CUT</strong>
+            <span>Reservá tu turno</span>
+            <div><Clock3 size={15} /> Elegí un horario</div>
+          </div>
+        </div>
+        <figcaption className="snoProjectCaption">
+          <span>Mockup ilustrativo</span>
+          <p>Los clientes reservan online. La barbería organiza los horarios de cada barbero y registra comisiones y gastos en el mismo sistema.</p>
+        </figcaption>
+      </figure>
     </section>
   );
 }
@@ -113,11 +163,11 @@ export default function SnoServiceLanding() {
       <a className="snoSkipLink" href="#contenido">Saltar al contenido</a>
 
       <header className="snoHeader">
-        <div className="snoHeaderInner">
+        <div className="snoHeaderInner snoContainer">
           <Wordmark />
           <nav className="snoNavigation" aria-label="Navegación principal">
-            <a href="#servicios">Servicios</a>
             <a href="#proyectos">Proyectos</a>
+            <a href="#servicios">Servicios</a>
             <a href="#contacto">Contacto</a>
           </nav>
           <WhatsAppLink className="snoHeaderContact">WhatsApp</WhatsAppLink>
@@ -125,103 +175,63 @@ export default function SnoServiceLanding() {
       </header>
 
       <main id="contenido" tabIndex={-1}>
-        <div className="snoContainer">
-          <section className="snoHero" aria-labelledby="titulo-portada">
-            <div className="snoHeroCopy">
-              <h1 id="titulo-portada">
-                Software a medida <span>para tu negocio.</span>
-              </h1>
-              <p>Creamos páginas web, sistemas de gestión y automatizaciones para simplificar tu trabajo diario.</p>
-              <div className="snoHeroActions">
-                <WhatsAppLink className="snoPrimaryLink">Hablemos por WhatsApp</WhatsAppLink>
-                <a className="snoTextLink" href="#proyectos">
-                  Ver caso 13 CUT <ArrowDown aria-hidden="true" size={17} />
-                </a>
-              </div>
-            </div>
-            <div className="snoHeroArt" aria-hidden="true">
-              <span className="snoArtFrame" />
-              <span className="snoArtBand" />
-              <span className="snoArtTrace" />
-              <span className="snoArtSymbol" />
-            </div>
-          </section>
+        <section className="snoHero snoContainer" aria-labelledby="titulo-portada">
+          <h1 id="titulo-portada">Software <em>a medida.</em></h1>
+          <HeroArtwork />
+          <div className="snoHeroCopy">
+            <p>Diseñamos sitios web, sistemas de gestión y automatizaciones para negocios en Uruguay.</p>
+            <WhatsAppLink className="snoPrimaryLink">Contanos tu idea</WhatsAppLink>
+          </div>
+          <a className="snoHeroProject" href="#proyectos">
+            Ver proyecto <ArrowDown aria-hidden="true" size={18} />
+          </a>
+        </section>
 
-          <TechnologyMarquee />
+        <FeaturedProject />
+        <TechnologyMarquee />
 
-          <section className="snoServices" id="servicios" aria-labelledby="titulo-servicios">
-            <h2 id="titulo-servicios">Qué podemos hacer por vos</h2>
+        <section className="snoServices" id="servicios" aria-labelledby="titulo-servicios">
+          <div className="snoContainer snoServicesInner">
+            <h2 id="titulo-servicios">Qué podemos hacer <em>por vos.</em></h2>
             <ul className="snoServiceList" role="list">
-              {services.map(({ title, description, icon: Icon }) => (
+              {services.map(({ title, description }) => (
                 <li key={title}>
-                  <span className="snoServiceIcon"><Icon aria-hidden="true" size={24} /></span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </li>
               ))}
             </ul>
-          </section>
+          </div>
+        </section>
 
-          <section className="snoProject" id="proyectos" aria-labelledby="titulo-proyecto">
-            <div className="snoProjectCopy">
-              <h2 id="titulo-proyecto">13 CUT</h2>
-              <p className="snoProjectLead">Turnos y gestión para una barbería.</p>
-              <p>Sus clientes reservan online. La barbería organiza los horarios de cada barbero y registra comisiones y gastos en un mismo sistema.</p>
-              <a className="snoProjectLink" href={caseUrl} target="_blank" rel="noopener noreferrer">
-                Ver sitio de 13 CUT <ArrowUpRight aria-hidden="true" size={18} />
-              </a>
-            </div>
-            <figure className="snoProjectFigure">
-              <div className="snoCaseDiagram">
-                <div className="snoCaseHeader" aria-hidden="true">
-                  <Scissors size={19} />
-                  <span>13 CUT</span>
-                </div>
-                <ul className="snoCaseFeatures" role="list">
-                  {projectFeatures.map(({ title, description, icon: Icon }) => (
-                    <li key={title}>
-                      <Icon aria-hidden="true" size={20} />
-                      <div><strong>{title}</strong><span>{description}</span></div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <figcaption>Caso real de 13 CUT · Esquema funcional del sistema</figcaption>
-            </figure>
-          </section>
+        <section className="snoProcess snoContainer" aria-labelledby="titulo-proceso">
+          <h2 id="titulo-proceso">Cómo trabajamos</h2>
+          <ol className="snoProcessList" role="list">
+            {process.map(({ title, description }, index) => (
+              <li key={title}>
+                <span className="snoStep" aria-hidden="true">0{index + 1}</span>
+                <div><h3>{title}</h3><p>{description}</p></div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          <section className="snoProcess" aria-labelledby="titulo-proceso">
-            <h2 id="titulo-proceso">Cómo trabajamos</h2>
-            <ol className="snoProcessList" role="list">
-              {process.map(({ title, description }, index) => (
-                <li key={title}>
-                  <span className="snoStep">Paso {index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="snoContact" id="contacto" aria-labelledby="titulo-contacto">
-            <div>
-              <h2 id="titulo-contacto">Hablemos de tu proyecto.</h2>
-              <p>Contanos qué querés crear o qué parte de tu trabajo querés simplificar.</p>
-            </div>
+        <section className="snoContact" id="contacto" aria-labelledby="titulo-contacto">
+          <div className="snoContainer snoContactInner">
+            <h2 id="titulo-contacto">Hablemos de <em>tu proyecto.</em></h2>
             <WhatsAppLink className="snoContactLink">Escribinos por WhatsApp</WhatsAppLink>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
 
-      <footer className="snoFooter">
-        <div className="snoFooterInner">
-          <Wordmark />
-          <p>Montevideo, Uruguay</p>
-          <a className="snoTextLink" href={instagramUrl} target="_blank" rel="noopener noreferrer">
-            Instagram <ArrowUpRight aria-hidden="true" size={16} />
-          </a>
-        </div>
+      <footer className="snoContainer snoFooter">
+        <Wordmark />
+        <p>Montevideo, Uruguay</p>
+        <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+          Instagram <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
       </footer>
     </div>
   );
 }
+
