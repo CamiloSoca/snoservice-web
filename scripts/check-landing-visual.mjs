@@ -14,12 +14,20 @@ const screenshots = await mkdtemp(join(tmpdir(), "sno-landing-"));
 const browser = await chromium.launch({ executablePath: process.env.LANDING_CHROME });
 
 try {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-    const page = await browser.newPage({ viewport, hasTouch: viewport.width === 390 });
+  const sizes = [
+    { width: 1440, height: 900 }, { width: 768, height: 1024 },
+    { width: 390, height: 844 }, { width: 320, height: 720 },
+  ];
+  for (const viewport of sizes) {
+    const phone = viewport.width <= 390;
+    const page = await browser.newPage({ viewport, hasTouch: phone, reducedMotion: "no-preference" });
     const errors = [];
+    const webglUnavailable = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
+      if (message.type() !== "error") return;
+      if (message.text().includes("Error creating WebGL context")) webglUnavailable.push(message.text());
+      else errors.push(message.text());
     });
 
     const shot = (scene) => page.screenshot({ path: join(screenshots, `${viewport.width}-${scene}.png`) });
@@ -34,39 +42,70 @@ try {
     const style = (selector, property) => page.locator(selector).evaluate(
       (element, name) => getComputedStyle(element).getPropertyValue(name), property,
     );
+    const headingsFit = () => page.locator(".snoHero h1, .snoProject h2, .snoServices h2, .snoContact h2")
+      .evaluateAll((headings) => headings.every((heading) => {
+        const text = document.createRange();
+        text.selectNodeContents(heading);
+        return [...text.getClientRects()].every(({ left, right }) => left >= 0 && right <= innerWidth + 1);
+      }));
 
     await page.goto(url);
     await page.locator(".snoLanding[data-sno-motion]").waitFor();
-    await page.locator(".snoHero h1").waitFor();
-    await shot("inicio");
-    const hero = await style(".snoHeroObject", "transform");
-    await scrollTo(".snoHero", -210);
-    assert.notEqual(await style(".snoHeroObject", "transform"), hero);
-    const mask = ".snoPaperMask";
-    await scrollTo(".snoPaperTransition", viewport.height * 0.8);
-    const firstMask = await style(mask, "clip-path");
-    await scrollTo(".snoPaperTransition", viewport.height * 0.47);
-    assert.notEqual(await style(mask, "clip-path"), firstMask);
-
-    const stage = page.locator(".snoCaseScene");
-    await scrollTo(".snoCaseRunway", viewport.width === 1440 ? 60 : 200);
-    const firstTop = (await stage.boundingBox()).y;
-    const firstArt = await style(".snoCaseArt", "transform");
-    await shot("caso-inicio");
-    await scrollTo(".snoCaseRunway", -130);
-    assert.notEqual(await style(".snoCaseArt", "transform"), firstArt);
-    if (viewport.width === 1440) {
-      assert.ok(Math.abs((await stage.boundingBox()).y - firstTop) < 2, "stage pins on desktop");
-      await scrollTo(".snoCaseRunway", -430);
-      assert.ok((await stage.boundingBox()).y < firstTop - 10, "stage releases on desktop");
-      await scrollTo(".snoCaseRunway", -130);
+    await page.locator(".snoHero h1").getByText("para tu negocio.").waitFor();
+    assert.ok(await headingsFit() && await noOverflow());
+    const art = page.locator(".snoHeroArt");
+    const canvas = art.locator("canvas");
+    if (webglUnavailable.length === 0) {
+      await page.waitForFunction(() => document.querySelector(".snoHeroArt")?.hasAttribute("data-sno-webgl"), { }, { timeout: 6000 })
+        .catch((error) => { if (webglUnavailable.length === 0) throw error; });
     }
+    if (webglUnavailable.length) {
+      assert.equal(await style(".snoHeroVolume", "opacity"), "1");
+      console.log(`${viewport.width}px · WebGL indisponible, SVG visible`);
+    } else {
+      assert.equal(await style(".snoHeroObject canvas", "pointer-events"), "none");
+      await page.waitForFunction(() => getComputedStyle(document.querySelector(".snoHeroObject canvas")).opacity === "1");
+      const beforeTurn = await canvas.screenshot();
+      await page.waitForTimeout(500);
+      assert.notDeepEqual(await canvas.screenshot(), beforeTurn, "WebGL mark keeps turning");
+      const heroPause = page.getByRole("button", { name: "Pausar giro del isotipo" });
+      await heroPause.click();
+      assert.equal(await heroPause.getAttribute("aria-pressed"), "true");
+      const pausedTurn = await canvas.screenshot();
+      await page.waitForTimeout(500);
+      assert.deepEqual(await canvas.screenshot(), pausedTurn, "WebGL mark pauses on demand");
+      await heroPause.click();
+    }
+    await shot("inicio");
+    const stage = ".snoCaseScene";
+    await scrollTo(stage, viewport.height * .68);
+    const firstArt = await style(".snoCaseDevice--home", "transform");
+    await shot("caso-inicio");
+    await scrollTo(stage, 40);
+    if (viewport.width === 1440) assert.notEqual(await style(".snoCaseDevice--home", "transform"), firstArt);
+    assert.equal(await style(stage, "position"), "static");
     await shot("caso-scroll");
+    const screens = page.locator(".snoProject [role='img']");
+    assert.equal(await screens.count(), 5);
+    for (const screen of await screens.all()) {
+      const { width, height } = await screen.boundingBox();
+      assert.ok(Math.abs(width / height - 258 / 559) < .01, "capture keeps its original aspect ratio");
+    }
+    if (phone) {
+      const journey = page.locator(".snoCaseJourneyScroll");
+      await page.getByRole("navigation", { name: "Pantallas de reserva" }).getByText("Horario").click();
+      await page.waitForFunction(() => document.querySelector(".snoCaseJourneyScroll").scrollLeft > 0);
+      assert.equal(new URL(page.url()).hash, "#reserva-02");
+      await journey.focus();
+      assert.equal(await journey.evaluate((element) => element === document.activeElement), true);
+    }
+    await scrollTo(".snoServices", 30);
+    await shot("servicios");
     assert.ok(await noOverflow());
 
     const track = page.locator(".snoStackTrack");
     const marqueeViewport = page.locator(".snoStackViewport");
-    const pause = page.getByRole("button", { name: "Pausar carrusel" });
+    const pause = page.locator(".snoStackPause");
     await scrollTo(".snoStack", 80);
     await page.mouse.move(1, 1);
     assert.equal(await track.locator("ul").count(), 2);
@@ -122,18 +161,21 @@ try {
     assert.equal(await page.locator(".snoProjectLink").getAttribute("href"), "https://13-cut.snoservice.uy");
     await scrollTo(".snoContact", 0);
     await shot("contacto");
+    assert.ok(await headingsFit());
     assert.deepEqual(errors, []);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await pause.waitFor({ state: "hidden" });
     assert.equal(await style(".snoStackTrack", "animation-name"), "none");
     assert.equal(await page.locator(".snoStack li:visible").count(), 11);
-    assert.equal(await style(".snoCaseScene", "position"), "relative");
+    assert.equal(await style(".snoHeroCopy", "animation-name"), "none");
+    await page.waitForFunction(() => !document.querySelector(".snoHeroArt").hasAttribute("data-sno-webgl"));
     assert.ok(await noOverflow());
     await page.close();
 
     const noJs = await browser.newPage({ viewport, javaScriptEnabled: false });
     await noJs.goto(url);
     assert.equal(await noJs.locator(".snoStack li:visible").count(), 11);
+    assert.ok(await noJs.locator(".snoPrimaryLink").isVisible());
     assert.ok(await noJs.locator(".snoProjectLink").isVisible());
     assert.ok(await noJs.locator(".snoContactLink").isVisible());
     await noJs.close();
