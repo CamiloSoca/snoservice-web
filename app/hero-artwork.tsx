@@ -9,20 +9,26 @@ const MARK_PATH =
 
 export default function HeroArtwork() {
   const mountRef = useRef<HTMLDivElement>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const mount = mountRef.current;
-    const art = mount?.parentElement;
-    if (!mount || !art) return;
+    const currentMount = mountRef.current;
+    const currentArt = currentMount?.parentElement;
+    const pause = pauseRef.current;
+    if (!currentMount || !currentArt || !pause) return;
+    const mount = currentMount;
+    const art = currentArt;
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
-    let cleanup = () => {};
+    let visible = !("IntersectionObserver" in window);
+    let started = false;
+    let paused = false;
+    let cancelStart: (() => void) | undefined;
+    let syncRenderer: (() => void) | undefined;
+    let disposeRenderer: (() => void) | undefined;
 
-    // Three.js is already a project dependency. Load it only when the hero
-    // mounts; if WebGL is unavailable the existing CSS volumetric SVG remains.
-    void (async () => {
-      if (motionPreference.matches) return;
+    async function loadArtwork() {
       try {
         const [THREE, { SVGLoader }] = await Promise.all([
           import("three"),
@@ -35,6 +41,11 @@ export default function HeroArtwork() {
         const shapes = parser.parse(svg).paths.flatMap((path) => SVGLoader.createShapes(path));
         if (shapes.length === 0) return;
 
+        const renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: "low-power",
+        });
         const geometry = new THREE.ExtrudeGeometry(shapes, {
           depth: 54,
           steps: 1,
@@ -52,9 +63,9 @@ export default function HeroArtwork() {
         geometry.computeVertexNormals();
 
         const front = new THREE.MeshStandardMaterial({
-          color: 0x45eb88,
-          roughness: 0.36,
-          metalness: 0.18,
+          color: 0x40c476,
+          roughness: 0.44,
+          metalness: 0.23,
           side: THREE.DoubleSide,
         });
         const edge = new THREE.MeshStandardMaterial({
@@ -66,47 +77,56 @@ export default function HeroArtwork() {
         const mark = new THREE.Mesh(geometry, [front, edge]);
         const scene = new THREE.Scene();
         scene.add(mark);
-        scene.add(new THREE.HemisphereLight(0xe9fff2, 0x0d301b, 2.1));
-        const key = new THREE.DirectionalLight(0xffffff, 3.5);
+        scene.add(new THREE.HemisphereLight(0xe9fff2, 0x102d20, 1.55));
+        const key = new THREE.DirectionalLight(0xfff0dc, 2.7);
         key.position.set(-3, 4, 6);
         scene.add(key);
-        const rim = new THREE.DirectionalLight(0x88eeb7, 2.5);
+        const rim = new THREE.DirectionalLight(0xb2efce, 2.1);
         rim.position.set(4, -2, -4);
         scene.add(rim);
 
         const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
-        camera.position.z = 10.5;
+        camera.position.z = 10;
 
-        const renderer = new THREE.WebGLRenderer({
-          alpha: true,
-          antialias: true,
-          powerPreference: "low-power",
-        });
+        const canvas = renderer.domElement;
         renderer.setClearAlpha(0);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-        renderer.domElement.setAttribute("aria-hidden", "true");
-        mount.appendChild(renderer.domElement);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        canvas.setAttribute("aria-hidden", "true");
 
         let frame: number | null = null;
-        let visible = true;
+        let previousTime: number | null = null;
+        let elapsed = 0;
+        let contextLost = false;
+        let artworkShown = false;
+        let needsRedraw = true;
+        const canDraw = () => visible && !document.hidden && !motionPreference.matches && !contextLost;
         const pauseFrame = () => {
           if (frame !== null) window.cancelAnimationFrame(frame);
           frame = null;
+          previousTime = null;
         };
         const draw = (time: number) => {
           frame = null;
-          // One full, smooth revolution every 36 seconds, independent of scroll.
-          mark.rotation.y = (time * Math.PI * 2) / 36000;
-          mark.rotation.x = -0.12 + Math.sin(time / 5700) * 0.075;
-          mark.rotation.z = Math.sin(time / 8200) * 0.04;
+          if (!canDraw()) return;
+          if (previousTime !== null) elapsed += Math.min(time - previousTime, 50);
+          previousTime = paused ? null : time;
+          mark.rotation.y = -0.4 + (elapsed * Math.PI * 2) / 36000;
+          mark.rotation.x = -0.14 + Math.sin(elapsed / 5700) * 0.055;
           renderer.render(scene, camera);
-          if (!disposed && visible && !document.hidden && !motionPreference.matches) {
-            frame = window.requestAnimationFrame(draw);
+          needsRedraw = false;
+          if (!artworkShown) {
+            art.setAttribute("data-sno-webgl", "");
+            artworkShown = true;
           }
+          if (!paused) frame = window.requestAnimationFrame(draw);
         };
-        const resume = () => {
-          if (disposed || motionPreference.matches || !visible || document.hidden || frame !== null) return;
-          frame = window.requestAnimationFrame(draw);
+        syncRenderer = () => {
+          if (artworkShown && (contextLost || motionPreference.matches)) {
+            art.removeAttribute("data-sno-webgl");
+            artworkShown = false;
+          }
+          if (!canDraw() || (paused && artworkShown && !needsRedraw)) pauseFrame();
+          else if (frame === null) frame = window.requestAnimationFrame(draw);
         };
         const resize = () => {
           const width = mount.clientWidth;
@@ -115,62 +135,102 @@ export default function HeroArtwork() {
           camera.aspect = width / height;
           camera.updateProjectionMatrix();
           renderer.setSize(width, height, false);
-          renderer.render(scene, camera);
-          resume();
+          needsRedraw = true;
+          syncRenderer?.();
         };
-        const syncPreference = () => {
-          art.toggleAttribute("data-sno-webgl", !motionPreference.matches);
-          if (motionPreference.matches) pauseFrame();
-          else resume();
+        const onContextLost = () => {
+          contextLost = true;
+          syncRenderer?.();
         };
-        const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(
-          ([entry]) => {
-            visible = entry.isIntersecting;
-            if (visible) resume();
-            else pauseFrame();
-          },
-          { rootMargin: "80px" },
-        );
+        const onContextRestored = () => {
+          contextLost = false;
+          resize();
+        };
         const resizer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
-        observer?.observe(art);
-        resizer?.observe(mount);
-        window.addEventListener("resize", resize);
-        document.addEventListener("visibilitychange", resume);
-        motionPreference.addEventListener("change", syncPreference);
-        resize();
-        art.setAttribute("data-sno-webgl", "");
-        cleanup = () => {
+        disposeRenderer = () => {
           pauseFrame();
-          observer?.disconnect();
           resizer?.disconnect();
           window.removeEventListener("resize", resize);
-          document.removeEventListener("visibilitychange", resume);
-          motionPreference.removeEventListener("change", syncPreference);
+          canvas.removeEventListener("webglcontextlost", onContextLost);
+          canvas.removeEventListener("webglcontextrestored", onContextRestored);
           art.removeAttribute("data-sno-webgl");
           renderer.dispose();
           renderer.forceContextLoss();
           geometry.dispose();
           front.dispose();
           edge.dispose();
-          renderer.domElement.remove();
+          canvas.remove();
         };
+        mount.appendChild(canvas);
+        canvas.addEventListener("webglcontextlost", onContextLost);
+        canvas.addEventListener("webglcontextrestored", onContextRestored);
+        resizer?.observe(mount);
+        window.addEventListener("resize", resize);
+        resize();
       } catch {
-        // No WebGL or browser limitation: the static/CSS fallback is visible.
-        art.removeAttribute("data-sno-webgl");
+        disposeRenderer?.();
+        disposeRenderer = undefined;
+        syncRenderer = undefined;
       }
-    })();
+    }
+
+    const canStart = () => visible && !document.hidden && !motionPreference.matches;
+    const start = () => {
+      cancelStart = undefined;
+      if (disposed || !canStart()) return;
+      started = true;
+      void loadArtwork();
+    };
+    const syncPlayback = () => {
+      syncRenderer?.();
+      if (!canStart()) {
+        cancelStart?.();
+        cancelStart = undefined;
+      } else if (!started && !cancelStart) {
+        if (typeof window.requestIdleCallback === "function") {
+          const task = window.requestIdleCallback(start, { timeout: 1200 });
+          cancelStart = () => window.cancelIdleCallback(task);
+        } else {
+          const task = window.setTimeout(start, 250);
+          cancelStart = () => window.clearTimeout(task);
+        }
+      }
+    };
+    const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    }) : null;
+    const togglePause = () => {
+      paused = !paused;
+      pause.setAttribute("aria-pressed", String(paused));
+      syncRenderer?.();
+    };
+    observer?.observe(art);
+    pause.addEventListener("click", togglePause);
+    document.addEventListener("visibilitychange", syncPlayback);
+    motionPreference.addEventListener("change", syncPlayback);
+    syncPlayback();
 
     return () => {
       disposed = true;
-      cleanup();
+      cancelStart?.();
+      observer?.disconnect();
+      pause.removeEventListener("click", togglePause);
+      pause.setAttribute("aria-pressed", "false");
+      document.removeEventListener("visibilitychange", syncPlayback);
+      motionPreference.removeEventListener("change", syncPlayback);
+      disposeRenderer?.();
     };
   }, []);
 
   return (
-    <div className="snoHeroArt" aria-hidden="true">
-      <div className="snoHeroObject" ref={mountRef}>
+    <div className="snoHeroArt">
+      <div className="snoHeroObject" ref={mountRef} aria-hidden="true">
         <div className="snoHeroVolume" />
       </div>
+      <button className="snoHeroPause" ref={pauseRef} type="button" aria-pressed="false">
+        Pausar giro del isotipo
+      </button>
     </div>
   );
 }

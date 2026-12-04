@@ -9,16 +9,13 @@ function clampProgress(value: number) {
 export default function LandingMotion() {
   useEffect(() => {
     const landing = document.querySelector<HTMLElement>(".snoLanding");
-    const runway = landing?.querySelector<HTMLElement>(".snoCaseRunway");
-    const stage = runway?.querySelector<HTMLElement>(".snoCaseScene");
     const stack = landing?.querySelector<HTMLElement>(".snoStack");
     const viewport = stack?.querySelector<HTMLElement>(".snoStackViewport");
     const pause = stack?.querySelector<HTMLButtonElement>(".snoStackPause");
-    if (!landing || !runway || !stage || !stack || !viewport || !pause) return;
+    if (!landing || !stack || !viewport || !pause) return;
 
     const scenes = [...landing.querySelectorAll<HTMLElement>("[data-sno-scene]")];
     const preference = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const pinnedLayout = window.matchMedia("(min-width: 57rem) and (min-height: 40rem)");
     const values = new Map<HTMLElement, string>();
     let frame: number | null = null;
     let active = false;
@@ -27,20 +24,9 @@ export default function LandingMotion() {
     function update() {
       frame = null;
       const height = window.innerHeight;
-      const pin = pinnedLayout.matches;
-      const stageHeight = pin ? stage!.offsetHeight : 0;
       const next = scenes.map((scene) => {
-        const { top, height: sceneHeight } = scene.getBoundingClientRect();
-        switch (scene.dataset.snoScene) {
-          case "hero":
-            return clampProgress(-top / (sceneHeight * 0.63));
-          case "case":
-            return pin
-              ? clampProgress((height * 0.08 - top) / Math.max(1, sceneHeight - stageHeight))
-              : clampProgress((height * 0.68 - top) / (height * 0.72));
-          default:
-            return clampProgress((height * 0.92 - top) / (height * 0.48));
-        }
+        const { top } = scene.getBoundingClientRect();
+        return clampProgress((height * 0.9 - top) / (height * 0.65));
       });
 
       scenes.forEach((scene, index) => {
@@ -100,7 +86,6 @@ export default function LandingMotion() {
       document.addEventListener("visibilitychange", syncStack);
       intersection?.observe(viewport!);
       resize?.observe(landing!);
-      resize?.observe(stage!);
       syncStack();
     }
 
