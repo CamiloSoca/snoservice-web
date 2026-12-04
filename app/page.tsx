@@ -3,7 +3,6 @@
   Scissors, Wallet, Workflow,
 } from "lucide-react";
 import type { Metadata } from "next";
-import styles from "./landing.module.css";
 
 export const metadata: Metadata = {
   icons: { icon: { url: "/snoservice-isotipo.svg", type: "image/svg+xml", sizes: "any" } },
@@ -60,8 +59,8 @@ const process = [
 
 function Wordmark() {
   return (
-    <a className={styles.wordmark} href="#inicio" aria-label="SNOSERVICE, inicio">
-      <span className={styles.brandMark} aria-hidden="true" />
+    <a className="snoWordmark" href="#inicio" aria-label="SNOSERVICE, inicio">
+      <span className="snoBrandMark" aria-hidden="true" />
       <span>snoservice</span>
     </a>
   );
@@ -78,10 +77,10 @@ function WhatsAppLink({ className, children }: { className: string; children: st
 
 function TechnologyList({ duplicate = false }: { duplicate?: boolean }) {
   return (
-    <ul className={styles.stackList} role="list" aria-hidden={duplicate || undefined}>
+    <ul className="snoStackList" role="list" aria-hidden={duplicate || undefined}>
       {technologies.map(([name, mark]) => (
         <li key={name}>
-          <span className={styles.techMark} aria-hidden="true">{mark}</span>
+          <span className="snoTechMark" aria-hidden="true">{mark}</span>
           {name}
         </li>
       ))}
@@ -91,15 +90,15 @@ function TechnologyList({ duplicate = false }: { duplicate?: boolean }) {
 
 function TechnologyMarquee() {
   return (
-    <section className={styles.stack} id="stack" aria-labelledby="titulo-tecnologias">
+    <section className="snoStack" id="stack" aria-labelledby="titulo-tecnologias">
       <h2 id="titulo-tecnologias">Tecnologías que usamos</h2>
-      <input className={styles.motionToggle} id="pausar-tecnologias" type="checkbox" />
-      <label className={styles.motionControl} htmlFor="pausar-tecnologias">
-        <span className={styles.motionIcon} aria-hidden="true" />
+      <input className="snoMotionToggle" id="pausar-tecnologias" type="checkbox" />
+      <label className="snoMotionControl" htmlFor="pausar-tecnologias">
+        <span className="snoMotionIcon" aria-hidden="true" />
         Pausar movimiento
       </label>
-      <div className={styles.stackWindow}>
-        <div className={styles.stackTrack}>
+      <div className="snoStackWindow">
+        <div className="snoStackTrack">
           <TechnologyList />
           <TechnologyList duplicate />
         </div>
@@ -110,52 +109,52 @@ function TechnologyMarquee() {
 
 export default function SnoServiceLanding() {
   return (
-    <div className={styles.landing} id="inicio">
-      <a className={styles.skipLink} href="#contenido">Saltar al contenido</a>
+    <div className="snoLanding" id="inicio">
+      <a className="snoSkipLink" href="#contenido">Saltar al contenido</a>
 
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
+      <header className="snoHeader">
+        <div className="snoHeaderInner">
           <Wordmark />
-          <nav className={styles.navigation} aria-label="Navegación principal">
+          <nav className="snoNavigation" aria-label="Navegación principal">
             <a href="#servicios">Servicios</a>
             <a href="#proyectos">Proyectos</a>
             <a href="#contacto">Contacto</a>
           </nav>
-          <WhatsAppLink className={styles.headerContact}>WhatsApp</WhatsAppLink>
+          <WhatsAppLink className="snoHeaderContact">WhatsApp</WhatsAppLink>
         </div>
       </header>
 
       <main id="contenido" tabIndex={-1}>
-        <div className={styles.container}>
-          <section className={styles.hero} aria-labelledby="titulo-portada">
-            <div className={styles.heroCopy}>
+        <div className="snoContainer">
+          <section className="snoHero" aria-labelledby="titulo-portada">
+            <div className="snoHeroCopy">
               <h1 id="titulo-portada">
                 Software a medida <span>para tu negocio.</span>
               </h1>
               <p>Creamos páginas web, sistemas de gestión y automatizaciones para simplificar tu trabajo diario.</p>
-              <div className={styles.heroActions}>
-                <WhatsAppLink className={styles.primaryLink}>Hablemos por WhatsApp</WhatsAppLink>
-                <a className={styles.textLink} href="#proyectos">
+              <div className="snoHeroActions">
+                <WhatsAppLink className="snoPrimaryLink">Hablemos por WhatsApp</WhatsAppLink>
+                <a className="snoTextLink" href="#proyectos">
                   Ver caso 13 CUT <ArrowDown aria-hidden="true" size={17} />
                 </a>
               </div>
             </div>
-            <div className={styles.heroArt} aria-hidden="true">
-              <span className={styles.artFrame} />
-              <span className={styles.artBand} />
-              <span className={styles.artTrace} />
-              <span className={styles.artSymbol} />
+            <div className="snoHeroArt" aria-hidden="true">
+              <span className="snoArtFrame" />
+              <span className="snoArtBand" />
+              <span className="snoArtTrace" />
+              <span className="snoArtSymbol" />
             </div>
           </section>
 
           <TechnologyMarquee />
 
-          <section className={styles.services} id="servicios" aria-labelledby="titulo-servicios">
+          <section className="snoServices" id="servicios" aria-labelledby="titulo-servicios">
             <h2 id="titulo-servicios">Qué podemos hacer por vos</h2>
-            <ul className={styles.serviceList} role="list">
+            <ul className="snoServiceList" role="list">
               {services.map(({ title, description, icon: Icon }) => (
                 <li key={title}>
-                  <span className={styles.serviceIcon}><Icon aria-hidden="true" size={24} /></span>
+                  <span className="snoServiceIcon"><Icon aria-hidden="true" size={24} /></span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </li>
@@ -163,22 +162,22 @@ export default function SnoServiceLanding() {
             </ul>
           </section>
 
-          <section className={styles.project} id="proyectos" aria-labelledby="titulo-proyecto">
-            <div className={styles.projectCopy}>
+          <section className="snoProject" id="proyectos" aria-labelledby="titulo-proyecto">
+            <div className="snoProjectCopy">
               <h2 id="titulo-proyecto">13 CUT</h2>
-              <p className={styles.projectLead}>Turnos y gestión para una barbería.</p>
+              <p className="snoProjectLead">Turnos y gestión para una barbería.</p>
               <p>Sus clientes reservan online. La barbería organiza los horarios de cada barbero y registra comisiones y gastos en un mismo sistema.</p>
-              <a className={styles.projectLink} href={caseUrl} target="_blank" rel="noopener noreferrer">
+              <a className="snoProjectLink" href={caseUrl} target="_blank" rel="noopener noreferrer">
                 Ver sitio de 13 CUT <ArrowUpRight aria-hidden="true" size={18} />
               </a>
             </div>
-            <figure className={styles.projectFigure}>
-              <div className={styles.caseDiagram}>
-                <div className={styles.caseHeader} aria-hidden="true">
+            <figure className="snoProjectFigure">
+              <div className="snoCaseDiagram">
+                <div className="snoCaseHeader" aria-hidden="true">
                   <Scissors size={19} />
                   <span>13 CUT</span>
                 </div>
-                <ul className={styles.caseFeatures} role="list">
+                <ul className="snoCaseFeatures" role="list">
                   {projectFeatures.map(({ title, description, icon: Icon }) => (
                     <li key={title}>
                       <Icon aria-hidden="true" size={20} />
@@ -191,12 +190,12 @@ export default function SnoServiceLanding() {
             </figure>
           </section>
 
-          <section className={styles.process} aria-labelledby="titulo-proceso">
+          <section className="snoProcess" aria-labelledby="titulo-proceso">
             <h2 id="titulo-proceso">Cómo trabajamos</h2>
-            <ol className={styles.processList} role="list">
+            <ol className="snoProcessList" role="list">
               {process.map(({ title, description }, index) => (
                 <li key={title}>
-                  <span className={styles.step}>Paso {index + 1}</span>
+                  <span className="snoStep">Paso {index + 1}</span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </li>
@@ -204,21 +203,21 @@ export default function SnoServiceLanding() {
             </ol>
           </section>
 
-          <section className={styles.contact} id="contacto" aria-labelledby="titulo-contacto">
+          <section className="snoContact" id="contacto" aria-labelledby="titulo-contacto">
             <div>
               <h2 id="titulo-contacto">Hablemos de tu proyecto.</h2>
               <p>Contanos qué querés crear o qué parte de tu trabajo querés simplificar.</p>
             </div>
-            <WhatsAppLink className={styles.contactLink}>Escribinos por WhatsApp</WhatsAppLink>
+            <WhatsAppLink className="snoContactLink">Escribinos por WhatsApp</WhatsAppLink>
           </section>
         </div>
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
+      <footer className="snoFooter">
+        <div className="snoFooterInner">
           <Wordmark />
           <p>Montevideo, Uruguay</p>
-          <a className={styles.textLink} href={instagramUrl} target="_blank" rel="noopener noreferrer">
+          <a className="snoTextLink" href={instagramUrl} target="_blank" rel="noopener noreferrer">
             Instagram <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </div>
