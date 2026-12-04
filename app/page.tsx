@@ -109,30 +109,96 @@ function TechnologyBand() {
   );
 }
 
+const bookingSteps = [
+  {
+    number: "01",
+    title: "Elegís tu servicio.",
+    description: "Corte, barba y otros servicios, con duración y precio visibles antes de reservar.",
+    screen: "snoScreenContent--services",
+    alt: "Captura real del paso de servicios de 13 CUT, con corte, corte y barba y mechas.",
+  },
+  {
+    number: "02",
+    title: "Encontrás tu horario.",
+    description: "Elegís barbero, fecha y una hora disponible desde el celular.",
+    screen: "snoScreenContent--schedule",
+    alt: "Captura real del calendario de 13 CUT, con selección de fechas y horarios disponibles.",
+  },
+  {
+    number: "03",
+    title: "Completás tus datos.",
+    description: "Una experiencia de reserva clara hasta el último paso.",
+    screen: "snoScreenContent--details",
+    alt: "Captura real del formulario final de reservas de 13 CUT con campos de datos personales vacíos.",
+  },
+] as const;
+
 function FeaturedProject() {
   return (
     <section className="snoProject" id="proyectos" aria-labelledby="titulo-proyecto">
       <div className="snoContainer">
         <div className="snoProjectHeading" data-sno-scene="entrance">
           <div>
-            <p className="snoProjectCategory">Barbería y reservas online</p>
+            <p className="snoProjectCategory">Trabajo seleccionado / 01 — Barbería</p>
             <h2 id="titulo-proyecto" className="snoLine"><span>13 CUT</span></h2>
           </div>
           <div className="snoProjectCopy">
-            <p>Los clientes reservan online y la barbería organiza los horarios de su equipo en el mismo sistema.</p>
+            <p>Del primer vistazo a la confirmación del turno. Diseñamos una experiencia de reservas que se usa de verdad.</p>
           </div>
         </div>
 
         <div className="snoCaseRunway" data-sno-scene="case">
           <div className="snoCaseScene">
-            <div className="snoCaseCanvas" aria-hidden="true">
-              <div className="snoCaseArt"><span>13</span><em>CUT</em></div>
-              <div className="snoCaseSlash" />
+            <div className="snoCaseCanvas">
+              <div className="snoCaseEditorial">
+                <span className="snoCaseEyebrow">01 — CASO REAL</span>
+                <h3>Una barbería.<br /><em>Una experiencia.</em></h3>
+                <p>Un sitio para descubrir el trabajo, elegir un servicio y reservar, sin salir del celular.</p>
+                <span className="snoCaseSource">Pantallas reales de 13 CUT · Diciembre 2026</span>
+              </div>
+              <div className="snoCaseDevices" aria-label="Capturas reales de la aplicación de 13 CUT">
+                <div className="snoScreenPhone snoScreenPhone--gallery">
+                  <div className="snoScreenContent snoScreenContent--gallery" role="img"
+                    aria-label="Pantalla real de 13 CUT con galería de cortes de pelo y perfil de la barbería." />
+                </div>
+                <div className="snoScreenPhone snoScreenPhone--home">
+                  <div className="snoScreenContent snoScreenContent--home" role="img"
+                    aria-label="Pantalla real del inicio de 13 CUT con jornadas especiales y accesos a reservas." />
+                </div>
+              </div>
+              <span className="snoCaseCanvasIndex" aria-hidden="true">SNOSERVICE / 13 CUT</span>
             </div>
-            <a className="snoProjectLink" href={caseUrl} target="_blank" rel="noopener noreferrer">
-              Visitar 13 CUT <ArrowUpRight aria-hidden="true" size={24} />
-            </a>
+            <div className="snoCaseFooter">
+              <span>Diseño web + sistema de reservas</span>
+              <a className="snoProjectLink" href={caseUrl} target="_blank" rel="noopener noreferrer">
+                Explorar 13 CUT <ArrowUpRight aria-hidden="true" size={24} />
+              </a>
+            </div>
           </div>
+        </div>
+
+        <div className="snoCaseJourney">
+          <div className="snoCaseJourneyHeader">
+            <p className="snoCaseJourneyOverline">LA EXPERIENCIA / PASO A PASO</p>
+            <h3>Reservar, <em>sin vueltas.</em></h3>
+            <p>La interfaz real, desde la elección del corte hasta el último paso.</p>
+          </div>
+          <ol className="snoCaseJourneyGrid">
+            {bookingSteps.map(({ number, title, description, screen, alt }) => (
+              <li key={number} data-sno-scene="entrance">
+                <div className="snoCaseStepVisual">
+                  <div className="snoScreenPhone snoScreenPhone--step">
+                    <div className={`snoScreenContent ${screen}`} role="img" aria-label={alt} />
+                  </div>
+                </div>
+                <div className="snoCaseStepCopy">
+                  <span>{number} / 03</span>
+                  <h4>{title}</h4>
+                  <p>{description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
