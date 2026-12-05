@@ -135,3 +135,33 @@ test('Factory allows 13 CUT development tasks but not automated release',()=>{
  assert.doesNotMatch(runnerRelease,/\bcut\s*:\s*\{repo:/)
  assert.match(runnerRelease,/!Object\.hasOwn\(targets,d\.project\)/)
 });
+
+test('anonymous native subagents become visible only with fresh running evidence',()=>{
+ const now='2026-11-27T13:01:00Z'
+ const base={id:16,title:'Synthetic',project:'Maracaná',stage:'develop',at:'2026-11-27T13:00:30Z',reason:null,attempts:[{run:'c'.repeat(32),phase:'development',state:'observing',at:'2026-11-27T13:00:45Z',workers:[{slot:1,role:null,status:'running'},{slot:2,role:'sno_qa',status:'running'}],messages:0,usage:null,truncated:false}]}
+ const state=(task,checkedAt=now)=>m.studioState({mode:'live',connected:true,checkedAt,tasks:[task]})
+ assert.equal(state(base).seats.unassigned_1,'working')
+ assert.equal(state(base).seats.unassigned_2,'idle')
+ assert.equal(state(base).seats.sno_qa,'working')
+ assert.equal(state(base).seats.sno_arquitecto,'idle')
+ assert.equal(state(base).anonymous,1)
+ assert.equal(state(base).verified,1)
+ assert.equal(state({...base,attempts:[{...base.attempts[0],workers:[{slot:1,role:null,status:'completed'}]}]}).seats.unassigned_1,'idle')
+ assert.equal(state({...base,stage:'paused',reason:'Cuota de Codex'}).seats.unassigned_1,'idle')
+ assert.equal(state(base,'2026-11-27T13:04:00Z').seats.unassigned_1,'idle')
+ assert.equal(state({...base,closed:true}).seats.unassigned_1,'idle')
+ assert.equal(state({...base,attempts:[]}).seats.unassigned_1,'idle')
+ assert.equal(state({...base,attempts:[{...base.attempts[0],state:'completed'}]}).seats.unassigned_1,'idle')
+})
+test('Factory motion corresponds to observed state and never cycles on idle specialists',()=>{
+ const scene=source('app/admin/factory/office/studio-scene.ts')
+ const studio=source('app/admin/factory/office/studio.tsx')
+ assert.match(scene,/const activeMotion=!reduce&&Object\.values\(statuses\)\.includes\('working'\)/)
+ assert.match(scene,/const travel=active&&!reduce\?/)
+ assert.match(scene,/a\.body\.position\.z=THREE\.MathUtils\.lerp\(/)
+ assert.match(scene,/if\(a\.anonymous\)a\.station\.visible=state!=='idle'/)
+ assert.match(studio,/view\.anonymous/)
+ assert.match(studio,/visibleTeam\.map/)
+ assert.match(studio,/\?12000:30000/)
+ assert.doesNotMatch(studio,/FACTORY_QUEUE_TOKEN|api\.github\.com|process\.env/)
+})
