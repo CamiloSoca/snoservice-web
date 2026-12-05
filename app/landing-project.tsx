@@ -1,167 +1,109 @@
-"use client";
-
-import { useState, type KeyboardEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 const caseUrl = "https://13-cut.snoservice.uy";
 
-// Five untouched, original screenshots supplied by the owner. The optimized
-// WebP contains five 258x559 frames: home / gallery / service / time / details.
-const moments = [
+// Real screenshots provided by the owner, cropped to the product UI and
+// combined at higher resolution. The order is: home, gallery, service, time, details.
+const screens = [
   {
-    number: "01",
-    label: "Inicio",
-    title: "La barbería, en un solo lugar.",
-    description:
-      "Un inicio para conocer 13 CUT, encontrar novedades y entrar directo a las reservas.",
-    screen: "snoScreenContent--home",
-    alt: "Captura real del inicio de 13 CUT, con jornadas especiales y accesos a reservas.",
-  },
-  {
-    number: "02",
-    label: "Galería",
-    title: "Primero, conocés el trabajo.",
-    description:
-      "Los cortes y el perfil de la barbería forman parte de la misma experiencia.",
-    screen: "snoScreenContent--gallery",
+    id: "gallery",
+    label: "Galería de trabajos",
     alt: "Captura real de la galería de cortes y el perfil de 13 CUT.",
   },
   {
-    number: "03",
-    label: "Servicio",
-    title: "Elegís qué necesitás.",
-    description:
-      "Servicios, duración y precios claros antes de avanzar a elegir el turno.",
-    screen: "snoScreenContent--services",
-    alt: "Captura real de selección de servicios de 13 CUT: corte, corte y barba y mechas.",
+    id: "home",
+    label: "Inicio de 13 CUT",
+    alt: "Captura real del inicio de 13 CUT con jornadas especiales y acceso a reservas.",
   },
   {
-    number: "04",
-    label: "Horario",
-    title: "Encontrás tu momento.",
-    description:
-      "Calendario, barbero y horarios disponibles, todo desde el celular.",
-    screen: "snoScreenContent--schedule",
-    alt: "Captura real de la pantalla de fechas y horarios disponibles de 13 CUT.",
+    id: "details",
+    label: "Datos de contacto",
+    alt: "Captura real del último paso de reserva de 13 CUT, con campos de contacto vacíos.",
   },
   {
-    number: "05",
-    label: "Datos",
-    title: "Terminás la reserva.",
-    description:
-      "El último paso reúne los datos de contacto para confirmar el turno.",
-    screen: "snoScreenContent--details",
-    alt: "Captura real de la pantalla Tus datos de 13 CUT, con los campos vacíos.",
+    id: "schedule",
+    label: "Agenda de turnos",
+    alt: "Captura real de la selección de fechas y horarios disponibles en 13 CUT.",
+  },
+  {
+    id: "services",
+    label: "Servicios y precios",
+    alt: "Captura real de 13 CUT con opciones de corte, corte y barba y mechas con sus precios.",
   },
 ] as const;
 
 export default function FeaturedProject() {
-  const [active, setActive] = useState(0);
-  const moment = moments[active];
-
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let next = index;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      next = (index + 1) % moments.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      next = (index + moments.length - 1) % moments.length;
-    } else if (event.key === "Home") {
-      next = 0;
-    } else if (event.key === "End") {
-      next = moments.length - 1;
-    } else {
-      return;
-    }
-    event.preventDefault();
-    setActive(next);
-    document.getElementById(`sno-case-tab-${next}`)?.focus();
-  };
-
   return (
     <section className="snoProject" id="proyectos" aria-labelledby="titulo-proyecto">
-      <div className="snoContainer snoCaseShell">
-        <div className="snoCaseTopline">
-          <span>01 / Proyecto real</span>
-          <span>Sitio web · Sistema de reservas</span>
+      <div className="snoContainer snoShowcase">
+        <div className="snoShowcaseMeta">
+          <span>01 / Trabajo real</span>
+          <span>Web + sistema de reservas</span>
         </div>
 
-        <div className="snoCaseTitleRow">
-          <h2 id="titulo-proyecto">13 CUT<span className="snoCaseTitleDot">.</span></h2>
-          <p>
-            Un sitio para mostrar el trabajo de la barbería y convertir una visita
-            en una reserva, sin salir del celular.
-          </p>
-        </div>
-
-        <div className="snoCaseExperience">
-          <div className="snoCaseNarrative">
-            <span className="snoCaseMicro">UN PROYECTO. TODO EL RECORRIDO.</span>
-            <h3>Del corte<br /><em>al turno.</em></h3>
-            <p className="snoCaseSummary">
-              Desde descubrir un estilo hasta elegir día y hora. Diseñamos la
-              experiencia para que cada paso se entienda.
+        <div className="snoShowcaseIntro">
+          <div className="snoShowcaseName">
+            <h2 id="titulo-proyecto">13 CUT<span aria-hidden="true">.</span></h2>
+            <p className="snoShowcaseTags">Barbería / Montevideo</p>
+          </div>
+          <div className="snoShowcaseStory">
+            <h3>Un corte de pelo.<br />Una reserva simple.</h3>
+            <p>
+              Diseñamos la web de 13 CUT y un sistema donde los clientes pueden
+              descubrir servicios, elegir un horario y reservar desde el celular.
             </p>
-
-            <div className="snoCaseExplorer">
-              <div className="snoCaseExplorerHeader">
-                <span>Explorá el sitio real</span>
-                <span>01—05</span>
-              </div>
-              <div className="snoCaseTabs" role="tablist" aria-label="Pantallas reales de 13 CUT">
-                {moments.map(({ number, label }, index) => (
-                  <button
-                    key={number}
-                    type="button"
-                    role="tab"
-                    id={`sno-case-tab-${index}`}
-                    aria-selected={index === active}
-                    aria-controls="sno-case-panel"
-                    tabIndex={index === active ? 0 : -1}
-                    className={index === active ? "snoCaseTab snoCaseTab--active" : "snoCaseTab"}
-                    onClick={() => setActive(index)}
-                    onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  >
-                    <span>{number}</span>
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="snoCaseActiveCopy" aria-live="polite">
-                <span className="snoCaseActiveNumber">{moment.number} / 05</span>
-                <h4>{moment.title}</h4>
-                <p>{moment.description}</p>
-              </div>
-            </div>
-
-            <a className="snoProjectLink" href={caseUrl} target="_blank" rel="noopener noreferrer">
-              Conocer 13 CUT en vivo <ArrowUpRight aria-hidden="true" size={21} />
+            <a href={caseUrl} target="_blank" rel="noopener noreferrer">
+              Explorar el proyecto real <ArrowUpRight aria-hidden="true" size={19} />
             </a>
           </div>
+        </div>
 
-          <div className="snoCaseViewer" id="sno-case-panel" role="tabpanel" aria-labelledby={`sno-case-tab-${active}`} tabIndex={0}>
-            <div className="snoCaseViewerTop">
-              <span>13 CUT / EXPERIENCIA MÓVIL</span>
-              <span>{moment.number} / 05</span>
-            </div>
-            <div className="snoCasePreviewStage">
-              <div className="snoCasePreviewWord" aria-hidden="true">13</div>
-              <div className="snoCasePhone">
-                <div className={`snoScreenContent ${moment.screen}`} role="img" aria-label={moment.alt} />
+        <div className="snoShowcaseCanvas">
+          <div className="snoShowcaseCanvasTop">
+            <span>Un producto, de principio a fin.</span>
+            <span>13 CUT / 001</span>
+          </div>
+          <div className="snoShowcaseArt" aria-label="Pantallas reales del sitio y la reserva online de 13 CUT">
+            <div className="snoShowcaseHalo" aria-hidden="true" />
+            <div className="snoShowcaseGhost" aria-hidden="true">13</div>
+            {screens.map(({ id, alt }) => (
+              <div key={id} className={`snoShowcasePhone snoShowcasePhone--${id}`}>
+                <div
+                  className={`snoShowcaseScreen snoShowcaseScreen--${id}`}
+                  role="img"
+                  aria-label={alt}
+                />
               </div>
-            </div>
-            <div className="snoCaseViewerBottom">
-              <span>Pantallas auténticas del sistema</span>
-              <span>{moment.label}</span>
-            </div>
+            ))}
+          </div>
+          <div className="snoShowcaseCanvasBottom">
+            <span>Capturas auténticas de 13 CUT</span>
+            <span>Diseño y desarrollo por SNOSERVICE</span>
           </div>
         </div>
 
-        <div className="snoCaseFootnote">
-          <span>Diseño y desarrollo</span>
-          <span>Galería de trabajos</span>
-          <span>Reservas online</span>
-          <span>Experiencia móvil</span>
+        <div className="snoShowcaseBenefits" aria-label="Qué permite hacer el sistema">
+          <div>
+            <span aria-hidden="true">01</span>
+            <div>
+              <h4>Conocé el lugar.</h4>
+              <p>Trabajos, servicios y novedades en una misma web.</p>
+            </div>
+          </div>
+          <div>
+            <span aria-hidden="true">02</span>
+            <div>
+              <h4>Elegí tu horario.</h4>
+              <p>Agenda y disponibilidad claras desde el celular.</p>
+            </div>
+          </div>
+          <div>
+            <span aria-hidden="true">03</span>
+            <div>
+              <h4>Reservá sin vueltas.</h4>
+              <p>Elegís el servicio y completás tus datos para terminar el turno.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
