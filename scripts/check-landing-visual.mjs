@@ -64,6 +64,30 @@ try {
     assert.ok(await headingsFit() && await noOverflow());
     const art = page.locator(".snoHeroArt");
     const canvas = art.locator("canvas");
+    await page.locator(".snoHero").evaluate((hero) => {
+      const { left, right } = hero.getBoundingClientRect();
+      const { bottom } = hero.querySelector(".snoPrimaryLink").getBoundingClientRect();
+      const heading = hero.querySelector("h1");
+      const artwork = hero.querySelector(".snoHeroObject");
+      const artworkBounds = artwork.getBoundingClientRect();
+      const text = document.createRange();
+      text.selectNodeContents(heading);
+      const overlap = [...text.getClientRects()].some((line) => {
+        const x = (line.left + line.right) / 2;
+        const y = (line.top + line.bottom) / 2;
+        return x > artworkBounds.left && x < artworkBounds.right
+          && y > artworkBounds.top && y < artworkBounds.bottom
+          && heading.contains(document.elementFromPoint(x, y));
+      });
+      const header = document.querySelector(".snoHeader");
+      if (!header || getComputedStyle(header).backgroundColor !== "rgb(8, 9, 9)"
+        || getComputedStyle(hero).backgroundColor !== "rgb(8, 9, 9)"
+        || left !== 0 || right !== document.documentElement.clientWidth
+        || bottom > innerHeight || !overlap || artworkBounds.width < Math.min(innerWidth * .8, 420)
+        || getComputedStyle(artwork).pointerEvents !== "none") {
+        throw new Error("The full-width dark cover must show the CTA and layer the heading over a large decorative mark");
+      }
+    });
     if (webglUnavailable.length === 0) {
       await page.waitForFunction(() => document.querySelector(".snoHeroArt")?.hasAttribute("data-sno-webgl"), { }, { timeout: 6000 })
         .catch((error) => { if (webglUnavailable.length === 0) throw error; });
@@ -94,10 +118,14 @@ try {
     assert.ok(cls <= 0.1, `initial CLS should stay at or below 0.1, measured ${cls}`);
     if (webglUnavailable.length === 0) {
       const beforeTurn = await canvas.screenshot();
+      await shot("inicio-giro-1");
       await page.waitForTimeout(500);
       assert.notDeepEqual(await canvas.screenshot(), beforeTurn, "WebGL mark keeps turning");
+      await shot("inicio-giro-2");
       const heroPause = page.getByRole("button", { name: "Pausar giro del isotipo" });
-      await heroPause.click();
+      assert.equal(await heroPause.textContent(), "");
+      await heroPause.focus();
+      await heroPause.press("Space");
       assert.equal(await heroPause.getAttribute("aria-pressed"), "true");
       const pausedTurn = await canvas.screenshot();
       await page.waitForTimeout(500);
@@ -205,6 +233,8 @@ try {
     assert.equal(await style(".snoHeroCopy", "animation-name"), "none");
     assert.equal(await style(".snoCaseDevice--home", "transform"), "none");
     await page.waitForFunction(() => !document.querySelector(".snoHeroArt").hasAttribute("data-sno-webgl"));
+    await page.locator(".snoHeroPause").waitFor({ state: "hidden" });
+    assert.equal(await style(".snoHeroVolume", "opacity"), "1");
     assert.ok(await noOverflow());
     await page.close();
 

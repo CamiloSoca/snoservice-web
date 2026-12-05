@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 // The contour is the same path used by the existing SNOSERVICE isotipo SVG.
@@ -75,6 +76,7 @@ export default function HeroArtwork() {
           side: THREE.DoubleSide,
         });
         const mark = new THREE.Mesh(geometry, [front, edge]);
+        mark.rotation.x = -0.14;
         const scene = new THREE.Scene();
         scene.add(mark);
         scene.add(new THREE.HemisphereLight(0xe9fff2, 0x102d20, 1.55));
@@ -110,8 +112,7 @@ export default function HeroArtwork() {
           if (!canDraw()) return;
           if (previousTime !== null) elapsed += Math.min(time - previousTime, 50);
           previousTime = paused ? null : time;
-          mark.rotation.y = -0.4 + (elapsed * Math.PI * 2) / 36000;
-          mark.rotation.x = -0.14 + Math.sin(elapsed / 5700) * 0.055;
+          mark.rotation.y = -0.4 + (elapsed * Math.PI * 2) / 42000;
           renderer.render(scene, camera);
           needsRedraw = false;
           if (!artworkShown) {
@@ -205,7 +206,7 @@ export default function HeroArtwork() {
       pause.setAttribute("aria-pressed", String(paused));
       syncRenderer?.();
     };
-    observer?.observe(art);
+    observer?.observe(mount);
     pause.addEventListener("click", togglePause);
     document.addEventListener("visibilitychange", syncPlayback);
     motionPreference.addEventListener("change", syncPlayback);
@@ -228,8 +229,9 @@ export default function HeroArtwork() {
       <div className="snoHeroObject" ref={mountRef} aria-hidden="true">
         <div className="snoHeroVolume" />
       </div>
-      <button className="snoHeroPause" ref={pauseRef} type="button" aria-pressed="false">
-        Pausar giro del isotipo
+      <button className="snoHeroPause" ref={pauseRef} type="button" aria-label="Pausar giro del isotipo" aria-pressed="false">
+        <Pause size={17} aria-hidden="true" />
+        <Play size={17} aria-hidden="true" />
       </button>
     </div>
   );

@@ -115,7 +115,7 @@ export default function SnoServiceLanding() {
     <div className="snoLanding" id="inicio">
       <a className="snoSkipLink" href="#contenido">Saltar al contenido</a>
 
-      <header>
+      <header className="snoHeader">
         <div className="snoHeaderInner snoContainer">
           <Wordmark />
           <nav className="snoNavigation" aria-label="Navegación principal">
@@ -128,19 +128,22 @@ export default function SnoServiceLanding() {
       </header>
 
       <main id="contenido" tabIndex={-1}>
-        <section className="snoHero snoContainer" aria-labelledby="titulo-portada">
-          <p className="snoHeroByline">Diseño y desarrollo en Uruguay</p>
-          <h1 id="titulo-portada">
-            <span>Software</span>{" "}
-            <span>para tu negocio.</span>
-          </h1>
-          <div className="snoHeroCopy">
-            <p>Creamos sitios web, sistemas de gestión y automatizaciones para negocios que quieren vender y trabajar mejor.</p>
-            <div className="snoHeroActions">
-              <WhatsAppLink className="snoPrimaryLink">Hablemos por WhatsApp</WhatsAppLink>
-              <a className="snoHeroProject" href="#proyectos">
-                Ver el caso 13 CUT <ArrowDown aria-hidden="true" size={17} />
-              </a>
+        <section className="snoHero" aria-labelledby="titulo-portada">
+          <div className="snoContainer snoHeroInner">
+            <p className="snoHeroByline">Diseño y desarrollo en Uruguay</p>
+            <h1 id="titulo-portada">
+              <span>Software</span>{" "}
+              <span>para tu</span>{" "}
+              <span>negocio.</span>
+            </h1>
+            <div className="snoHeroCopy">
+              <p>Creamos sitios web, sistemas de gestión y automatizaciones para negocios que quieren vender y trabajar mejor.</p>
+              <div className="snoHeroActions">
+                <WhatsAppLink className="snoPrimaryLink">Hablemos por WhatsApp</WhatsAppLink>
+                <a className="snoHeroProject" href="#proyectos">
+                  Ver el caso 13 CUT <ArrowDown aria-hidden="true" size={17} />
+                </a>
+              </div>
             </div>
           </div>
           <HeroArtwork />
