@@ -1,38 +1,83 @@
-import { ArrowUpRight } from "lucide-react";
+"use client";
+
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 const caseUrl = "https://13-cut.snoservice.uy";
 
-// Real screenshots provided by the owner, cropped to the product UI and
-// combined at higher resolution. The order is: home, gallery, service, time, details.
+// Five authentic screenshots supplied by the client. The shared sprite is:
+// home, gallery, services, schedule, details. No invented product screens.
 const screens = [
-  {
-    id: "gallery",
-    label: "Galería de trabajos",
-    alt: "Captura real de la galería de cortes y el perfil de 13 CUT.",
-  },
-  {
-    id: "home",
-    label: "Inicio de 13 CUT",
-    alt: "Captura real del inicio de 13 CUT con jornadas especiales y acceso a reservas.",
-  },
-  {
-    id: "details",
-    label: "Datos de contacto",
-    alt: "Captura real del último paso de reserva de 13 CUT, con campos de contacto vacíos.",
-  },
-  {
-    id: "schedule",
-    label: "Agenda de turnos",
-    alt: "Captura real de la selección de fechas y horarios disponibles en 13 CUT.",
-  },
-  {
-    id: "services",
-    label: "Servicios y precios",
-    alt: "Captura real de 13 CUT con opciones de corte, corte y barba y mechas con sus precios.",
-  },
+  { id: "home", label: "Inicio", alt: "Inicio real de 13 CUT con jornadas especiales y enlace a reservas." },
+  { id: "gallery", label: "Galería", alt: "Galería real de trabajos y cortes de 13 CUT." },
+  { id: "services", label: "Servicios", alt: "Selección real de corte, corte y barba o mechas, con precios." },
+  { id: "schedule", label: "Horarios", alt: "Agenda real de 13 CUT con selección de fechas y horas disponibles." },
+  { id: "details", label: "Tus datos", alt: "Paso final real de la reserva de 13 CUT, con campos de contacto vacíos." },
 ] as const;
 
+const benefits = [
+  { number: "01", title: "Conocé el lugar.", detail: "Trabajos, servicios y novedades en una misma web." },
+  { number: "02", title: "Elegí el servicio.", detail: "Precios, duraciones y opciones antes de reservar." },
+  { number: "03", title: "Reservá desde el celular.", detail: "Seleccioná fecha y hora y completá tus datos." },
+] as const;
+
+type CarouselPosition = "center" | "left" | "right" | "far-left" | "far-right";
+
+function positionFor(index: number, current: number): CarouselPosition {
+  const offset = (index - current + screens.length) % screens.length;
+  if (offset === 0) return "center";
+  if (offset === 1) return "right";
+  if (offset === 2) return "far-right";
+  if (offset === 3) return "far-left";
+  return "left";
+}
+
 export default function FeaturedProject() {
+  const [active, setActive] = useState(2);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const showcaseRef = useRef<HTMLDivElement>(null);
+  const gestureStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReducedMotion(media.matches);
+    syncMotion();
+    media.addEventListener("change", syncMotion);
+    return () => media.removeEventListener("change", syncMotion);
+  }, []);
+
+  useEffect(() => {
+    const node = showcaseRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: "80px",
+      threshold: 0.12,
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || hovered || focused || reducedMotion || !visible) return;
+    const tick = () => {
+      if (!document.hidden) setActive((index) => (index + 1) % screens.length);
+    };
+    const interval = window.setInterval(tick, 6200);
+    return () => window.clearInterval(interval);
+  }, [paused, hovered, focused, reducedMotion, visible]);
+
+  const move = (direction: number) => setActive((index) => (
+    index + direction + screens.length
+  ) % screens.length);
+
   return (
     <section className="snoProject" id="proyectos" aria-labelledby="titulo-proyecto">
       <div className="snoContainer snoShowcase">
@@ -58,52 +103,90 @@ export default function FeaturedProject() {
           </div>
         </div>
 
-        <div className="snoShowcaseCanvas">
+        <div
+          ref={showcaseRef}
+          className="snoShowcaseCanvas"
+          role="region"
+          aria-roledescription="carrusel"
+          aria-label="Capturas auténticas de 13 CUT"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+          }}
+          onTouchStart={(event) => { gestureStartX.current = event.touches[0]?.clientX ?? null; }}
+          onTouchEnd={(event) => {
+            const start = gestureStartX.current;
+            gestureStartX.current = null;
+            if (start === null) return;
+            const delta = event.changedTouches[0]?.clientX - start;
+            if (delta !== undefined && Math.abs(delta) > 48) move(delta < 0 ? 1 : -1);
+          }}
+        >
           <div className="snoShowcaseCanvasTop">
-            <span>Un producto, de principio a fin.</span>
+            <span>Un sistema, de principio a fin.</span>
             <span>13 CUT / 001</span>
           </div>
-          <div className="snoShowcaseArt" aria-label="Pantallas reales del sitio y la reserva online de 13 CUT">
+          <div className="snoShowcaseArt">
             <div className="snoShowcaseHalo" aria-hidden="true" />
-            <div className="snoShowcaseGhost" aria-hidden="true">13</div>
-            {screens.map(({ id, alt }) => (
-              <div key={id} className={`snoShowcasePhone snoShowcasePhone--${id}`}>
+            {screens.map((screen, index) => {
+              const position = positionFor(index, active);
+              const isCenter = position === "center";
+              return (
                 <div
-                  className={`snoShowcaseScreen snoShowcaseScreen--${id}`}
-                  role="img"
-                  aria-label={alt}
-                />
-              </div>
-            ))}
+                  key={screen.id}
+                  className={`snoShowcasePhone snoShowcasePhone--${position}`}
+                  aria-hidden={!isCenter}
+                >
+                  <div
+                    className={`snoShowcaseScreen snoShowcaseScreen--${screen.id}`}
+                    role={isCenter ? "img" : undefined}
+                    aria-label={isCenter ? screen.alt : undefined}
+                  />
+                </div>
+              );
+            })}
           </div>
           <div className="snoShowcaseCanvasBottom">
-            <span>Capturas auténticas de 13 CUT</span>
-            <span>Diseño y desarrollo por SNOSERVICE</span>
+            <div className="snoShowcaseCaption">
+              <span>Capturas auténticas de 13 CUT</span>
+              <strong>{screens[active].label}</strong>
+            </div>
+            <div className="snoShowcaseControls">
+              <span className="snoShowcaseCount" aria-label={`Pantalla ${active + 1} de ${screens.length}`}>
+                {String(active + 1).padStart(2, "0")} / 0{screens.length}
+              </span>
+              <button type="button" onClick={() => move(-1)} aria-label="Pantalla anterior de 13 CUT">
+                <ArrowLeft aria-hidden="true" size={20} />
+              </button>
+              <button type="button" onClick={() => move(1)} aria-label="Siguiente pantalla de 13 CUT">
+                <ArrowRight aria-hidden="true" size={20} />
+              </button>
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  onClick={() => setPaused((value) => !value)}
+                  aria-label={paused ? "Reanudar carrusel de 13 CUT" : "Pausar carrusel de 13 CUT"}
+                  aria-pressed={paused}
+                >
+                  {paused ? <Play aria-hidden="true" size={19} /> : <Pause aria-hidden="true" size={19} />}
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="snoShowcaseBenefits" aria-label="Qué permite hacer el sistema">
-          <div>
-            <span aria-hidden="true">01</span>
-            <div>
-              <h4>Conocé el lugar.</h4>
-              <p>Trabajos, servicios y novedades en una misma web.</p>
+          {benefits.map(({ number, title, detail }) => (
+            <div key={number}>
+              <span aria-hidden="true">{number}</span>
+              <div>
+                <h4>{title}</h4>
+                <p>{detail}</p>
+              </div>
             </div>
-          </div>
-          <div>
-            <span aria-hidden="true">02</span>
-            <div>
-              <h4>Elegí tu horario.</h4>
-              <p>Agenda y disponibilidad claras desde el celular.</p>
-            </div>
-          </div>
-          <div>
-            <span aria-hidden="true">03</span>
-            <div>
-              <h4>Reservá sin vueltas.</h4>
-              <p>Elegís el servicio y completás tus datos para terminar el turno.</p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

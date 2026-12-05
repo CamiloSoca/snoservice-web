@@ -1,0 +1,243 @@
+/* 13 CUT V6 — real screenshots in a cinematic, genuinely rotating carousel.
+   Only public case-study styles; the rest of SNOSERVICE remains unchanged. */
+.snoProject {
+  background: #060807;
+  color: #f5f3eb;
+}
+
+.snoShowcaseCanvas {
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(215, 232, 219, .16);
+  border-bottom: 1px solid rgba(215, 232, 219, .16);
+  background: #060807;
+  color: #ecf1eb;
+}
+
+.snoShowcaseCanvasTop,
+.snoShowcaseCanvasBottom {
+  color: #bbc9bf;
+  background: transparent;
+}
+
+.snoShowcaseCanvasTop {
+  padding-top: 1.15rem;
+}
+
+.snoShowcaseCanvasBottom {
+  min-height: 4.6rem;
+  padding-block: .6rem 1.3rem;
+}
+
+.snoShowcaseCanvasBottom span:last-child {
+  display: inline;
+}
+
+.snoShowcaseArt {
+  position: relative;
+  isolation: isolate;
+  height: clamp(34rem, 49vw, 43rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 38% 53% at 50% 52%, rgba(30, 73, 48, .31), transparent 78%),
+    #060807;
+}
+
+.snoShowcaseHalo {
+  z-index: 0;
+  top: 15%;
+  left: 34%;
+  width: 33%;
+  height: 63%;
+  background: rgba(33, 122, 71, .18);
+  filter: blur(88px);
+  pointer-events: none;
+}
+
+/* Each screenshot has exactly one place in the rotating stage. The center
+   keeps its scale while side screens retain the tilted look the owner chose. */
+.snoShowcasePhone {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  width: clamp(15rem, 23vw, 18rem);
+  max-width: none;
+  padding: 5px;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  border: 1px solid rgba(190, 211, 195, .32);
+  border-radius: clamp(.95rem, 1.8vw, 1.45rem);
+  background: #111713;
+  box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, .65), 0 0 0 4px rgba(255,255,255,.025);
+  transition: transform .82s cubic-bezier(.22,.77,.2,1), opacity .72s ease, filter .72s ease;
+  will-change: transform;
+}
+
+.snoShowcasePhone--center {
+  z-index: 5;
+  opacity: 1;
+  filter: brightness(1);
+  transform: translate(-50%, -50%) scale(1.04) rotate(0deg);
+}
+
+.snoShowcasePhone--left {
+  z-index: 3;
+  opacity: .78;
+  filter: brightness(.78);
+  transform: translate(-50%, -50%) translateX(-82%) rotate(-12deg) scale(.82);
+}
+
+.snoShowcasePhone--right {
+  z-index: 3;
+  opacity: .78;
+  filter: brightness(.78);
+  transform: translate(-50%, -50%) translateX(82%) rotate(12deg) scale(.82);
+}
+
+.snoShowcasePhone--far-left {
+  z-index: 1;
+  opacity: .34;
+  filter: brightness(.57);
+  transform: translate(-50%, -50%) translateX(-177%) rotate(-19deg) scale(.67);
+}
+
+.snoShowcasePhone--far-right {
+  z-index: 1;
+  opacity: .34;
+  filter: brightness(.57);
+  transform: translate(-50%, -50%) translateX(177%) rotate(19deg) scale(.67);
+}
+
+.snoShowcaseScreen {
+  aspect-ratio: 520 / 1012;
+  border-radius: clamp(.65rem, 1.3vw, 1rem);
+  background-color: #080b09;
+  background-image: url('/cases/13cut-authentic-hq.webp');
+  background-repeat: no-repeat;
+  background-size: 500% 100%;
+}
+
+.snoShowcaseScreen--home { background-position: 0% 50%; }
+.snoShowcaseScreen--gallery { background-position: 25% 50%; }
+.snoShowcaseScreen--services { background-position: 50% 50%; }
+.snoShowcaseScreen--schedule { background-position: 75% 50%; }
+.snoShowcaseScreen--details { background-position: 100% 50%; }
+
+.snoShowcaseCaption {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: .72rem;
+  letter-spacing: .035em;
+}
+
+.snoShowcaseCaption strong {
+  color: #f0f5ef;
+  font-size: .85rem;
+  font-weight: 730;
+  letter-spacing: .01em;
+}
+
+.snoShowcaseControls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .4rem;
+}
+
+.snoShowcaseCount {
+  margin-inline-end: .55rem;
+  color: #b5c6b8;
+  font-size: .8rem;
+  letter-spacing: .025em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.snoShowcaseControls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(182,207,188,.28);
+  border-radius: 50%;
+  background: #111713;
+  color: #eff5ee;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.snoShowcaseControls button:hover {
+  border-color: var(--sno-brand);
+  background: #1d3726;
+}
+
+.snoShowcaseControls button:focus-visible {
+  outline: 2px solid var(--sno-brand);
+  outline-offset: 3px;
+}
+
+.snoShowcaseBenefits {
+  border-color: rgba(201,223,207,.2);
+}
+.snoShowcaseBenefits > div {
+  border-color: rgba(201,223,207,.2);
+}
+
+@media (max-width: 48rem) {
+  .snoShowcaseCanvas { background: #060807; }
+  .snoShowcaseArt {
+    height: clamp(27rem, 118vw, 34rem);
+  }
+  .snoShowcasePhone {
+    width: min(56vw, 13.7rem);
+    padding: 4px;
+  }
+  .snoShowcasePhone--left {
+    transform: translate(-50%, -50%) translateX(-86%) rotate(-13deg) scale(.78);
+  }
+  .snoShowcasePhone--right {
+    transform: translate(-50%, -50%) translateX(86%) rotate(13deg) scale(.78);
+  }
+  .snoShowcasePhone--far-left,
+  .snoShowcasePhone--far-right {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .snoShowcaseCanvasTop span:last-child { display: none; }
+  .snoShowcaseCanvasBottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+    padding-inline: .85rem;
+    padding-bottom: 1.1rem;
+  }
+  .snoShowcaseCaption {
+    flex-wrap: wrap;
+    gap: .15rem .75rem;
+    font-size: .65rem;
+  }
+  .snoShowcaseCaption strong { font-size: .75rem; }
+  .snoShowcaseControls { gap: .25rem; }
+  .snoShowcaseControls button { width: 42px; height: 42px; min-width: 42px; min-height: 42px; }
+  .snoShowcaseCount { margin-inline-end: .2rem; }
+}
+
+@media (max-width: 32rem) {
+  .snoShowcaseArt { height: clamp(24.5rem, 119vw, 29rem); }
+  .snoShowcasePhone { width: min(55vw, 13rem); }
+  .snoShowcasePhone--left {
+    transform: translate(-50%, -50%) translateX(-89%) rotate(-13deg) scale(.78);
+  }
+  .snoShowcasePhone--right {
+    transform: translate(-50%, -50%) translateX(89%) rotate(13deg) scale(.78);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snoShowcasePhone { transition: none; will-change: auto; }
+}
