@@ -23,6 +23,15 @@ try {
     const page = await browser.newPage({ viewport, hasTouch: phone, reducedMotion: "no-preference" });
     const errors = [];
     const webglUnavailable = [];
+    await page.addInitScript(() => {
+      window.snoLayoutShifts = [];
+      if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) return;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) window.snoLayoutShifts.push({ time: entry.startTime, value: entry.value });
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (message.type() !== "error") return;
@@ -51,7 +60,7 @@ try {
 
     await page.goto(url);
     await page.locator(".snoLanding[data-sno-motion]").waitFor();
-    await page.locator(".snoHero h1").getByText("para tu negocio.").waitFor();
+    await page.getByRole("heading", { level: 1, name: "Software para tu negocio." }).waitFor();
     assert.ok(await headingsFit() && await noOverflow());
     const art = page.locator(".snoHeroArt");
     const canvas = art.locator("canvas");
@@ -65,6 +74,25 @@ try {
     } else {
       assert.equal(await style(".snoHeroObject canvas", "pointer-events"), "none");
       await page.waitForFunction(() => getComputedStyle(document.querySelector(".snoHeroObject canvas")).opacity === "1");
+    }
+    const cls = await page.evaluate(() => {
+      let max = 0;
+      let sum = 0;
+      let start = -Infinity;
+      let last = -Infinity;
+      for (const { time, value } of window.snoLayoutShifts) {
+        if (time - start >= 5000 || time - last >= 1000) {
+          sum = 0;
+          start = time;
+        }
+        sum += value;
+        last = time;
+        max = Math.max(max, sum);
+      }
+      return max;
+    });
+    assert.ok(cls <= 0.1, `initial CLS should stay at or below 0.1, measured ${cls}`);
+    if (webglUnavailable.length === 0) {
       const beforeTurn = await canvas.screenshot();
       await page.waitForTimeout(500);
       assert.notDeepEqual(await canvas.screenshot(), beforeTurn, "WebGL mark keeps turning");
@@ -78,11 +106,17 @@ try {
     }
     await shot("inicio");
     const stage = ".snoCaseScene";
+    const leadScale = () => page.locator(".snoCaseDevice--home").evaluate((element) => {
+      const { transform } = getComputedStyle(element);
+      return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
+    });
     await scrollTo(stage, viewport.height * .68);
-    const firstArt = await style(".snoCaseDevice--home", "transform");
+    const firstScale = await leadScale();
     await shot("caso-inicio");
     await scrollTo(stage, 40);
-    if (viewport.width === 1440) assert.notEqual(await style(".snoCaseDevice--home", "transform"), firstArt);
+    if (viewport.width === 1440) {
+      assert.ok(await leadScale() > firstScale, "the lead capture grows as the case enters the viewport");
+    }
     assert.equal(await style(stage, "position"), "static");
     await shot("caso-scroll");
     const screens = page.locator(".snoProject [role='img']");
@@ -159,6 +193,7 @@ try {
     }
     assert.match(await page.locator(".snoContactLink").getAttribute("href"), /^https:\/\/wa\.me\//);
     assert.equal(await page.locator(".snoProjectLink").getAttribute("href"), "https://13-cut.snoservice.uy");
+    assert.equal(await page.getByRole("link", { name: "Instagram" }).getAttribute("href"), "https://instagram.com/snoservice.uy");
     await scrollTo(".snoContact", 0);
     await shot("contacto");
     assert.ok(await headingsFit());
@@ -168,9 +203,24 @@ try {
     assert.equal(await style(".snoStackTrack", "animation-name"), "none");
     assert.equal(await page.locator(".snoStack li:visible").count(), 11);
     assert.equal(await style(".snoHeroCopy", "animation-name"), "none");
+    assert.equal(await style(".snoCaseDevice--home", "transform"), "none");
     await page.waitForFunction(() => !document.querySelector(".snoHeroArt").hasAttribute("data-sno-webgl"));
     assert.ok(await noOverflow());
     await page.close();
+
+    if (phone) {
+      const directContact = await browser.newPage({ viewport, reducedMotion: "no-preference" });
+      await directContact.goto(`${url}#contacto`);
+      await directContact.locator(".snoLanding[data-sno-motion]").waitFor();
+      await directContact.waitForFunction(() => {
+        const contact = document.getElementById("contacto");
+        if (!contact || window.scrollY === 0) return false;
+        const contactTop = contact.getBoundingClientRect().top + window.scrollY;
+        const maxScroll = document.documentElement.scrollHeight - innerHeight;
+        return Math.abs(window.scrollY - Math.min(contactTop, maxScroll)) <= 2;
+      });
+      await directContact.close();
+    }
 
     const noJs = await browser.newPage({ viewport, javaScriptEnabled: false });
     await noJs.goto(url);

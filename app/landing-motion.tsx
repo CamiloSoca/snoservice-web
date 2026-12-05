@@ -79,6 +79,7 @@ export default function LandingMotion() {
         return;
       }
       active = true;
+      viewport!.scrollLeft = 0;
       landing!.setAttribute("data-sno-motion", "");
       update();
       window.addEventListener("scroll", schedule, { passive: true });
