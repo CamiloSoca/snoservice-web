@@ -70,7 +70,7 @@
   border-radius: clamp(.95rem, 1.8vw, 1.45rem);
   background: #111713;
   box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, .65), 0 0 0 4px rgba(255,255,255,.025);
-  transition: transform .82s cubic-bezier(.22,.77,.2,1), opacity .72s ease, filter .72s ease;
+  transition: transform 1.25s cubic-bezier(.22,.77,.2,1), opacity 1.05s ease, filter 1.05s ease;
   will-change: transform;
 }
 
@@ -139,46 +139,31 @@
   letter-spacing: .01em;
 }
 
-.snoShowcaseControls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: .4rem;
-}
-
-.snoShowcaseCount {
-  margin-inline-end: .55rem;
-  color: #b5c6b8;
-  font-size: .8rem;
-  letter-spacing: .025em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.snoShowcaseControls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+/* Keep the carousel visually control-free. A pause action is revealed only
+   when a keyboard user focuses it; motion preference remains respected. */
+.snoShowcaseKeyboardPause {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  border: 1px solid rgba(182,207,188,.28);
-  border-radius: 50%;
-  background: #111713;
-  color: #eff5ee;
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
-
-.snoShowcaseControls button:hover {
-  border-color: var(--sno-brand);
-  background: #1d3726;
-}
-
-.snoShowcaseControls button:focus-visible {
-  outline: 2px solid var(--sno-brand);
-  outline-offset: 3px;
+.snoShowcaseKeyboardPause:focus-visible {
+  z-index: 25;
+  right: 1rem;
+  bottom: .8rem;
+  width: auto;
+  height: auto;
+  padding: .55rem .85rem;
+  clip-path: none;
+  background: #12331e;
+  color: #fff;
+  border: 2px solid var(--sno-brand);
+  border-radius: .4rem;
+  outline-offset: 2px;
 }
 
 .snoShowcaseBenefits {
@@ -222,9 +207,7 @@
     font-size: .65rem;
   }
   .snoShowcaseCaption strong { font-size: .75rem; }
-  .snoShowcaseControls { gap: .25rem; }
-  .snoShowcaseControls button { width: 42px; height: 42px; min-width: 42px; min-height: 42px; }
-  .snoShowcaseCount { margin-inline-end: .2rem; }
+
 }
 
 @media (max-width: 32rem) {
@@ -240,4 +223,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .snoShowcasePhone { transition: none; will-change: auto; }
+}
+/* Keep the large hero S/Z spinning automatically, without the unrelated
+   floating pause circle shown in the iPhone screenshot. Keyboard users
+   can still reveal the pause control with Tab. */
+@media (prefers-reduced-motion: no-preference) {
+  .snoLanding .snoHeroArt[data-sno-webgl] .snoHeroPause {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .snoLanding .snoHeroArt[data-sno-webgl] .snoHeroPause:focus-visible {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+    clip-path: none;
+    overflow: visible;
+    border: 2px solid var(--sno-brand);
+  }
 }

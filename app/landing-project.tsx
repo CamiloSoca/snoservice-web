@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const caseUrl = "https://13-cut.snoservice.uy";
@@ -33,12 +33,10 @@ function positionFor(index: number, current: number): CarouselPosition {
 }
 
 export default function FeaturedProject() {
-  const [active, setActive] = useState(2);
+  const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const showcaseRef = useRef<HTMLDivElement>(null);
   const gestureStartX = useRef<number | null>(null);
 
@@ -66,13 +64,14 @@ export default function FeaturedProject() {
   }, []);
 
   useEffect(() => {
-    if (paused || hovered || focused || reducedMotion || !visible) return;
+    if (paused || reducedMotion || !visible) return;
     const tick = () => {
       if (!document.hidden) setActive((index) => (index + 1) % screens.length);
     };
-    const interval = window.setInterval(tick, 6200);
+    // Keep the five real screenshots moving automatically; controls are visually absent.
+    const interval = window.setInterval(tick, 3500);
     return () => window.clearInterval(interval);
-  }, [paused, hovered, focused, reducedMotion, visible]);
+  }, [paused, reducedMotion, visible]);
 
   const move = (direction: number) => setActive((index) => (
     index + direction + screens.length
@@ -109,12 +108,6 @@ export default function FeaturedProject() {
           role="region"
           aria-roledescription="carrusel"
           aria-label="Capturas auténticas de 13 CUT"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-          onFocusCapture={() => setFocused(true)}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
-          }}
           onTouchStart={(event) => { gestureStartX.current = event.touches[0]?.clientX ?? null; }}
           onTouchEnd={(event) => {
             const start = gestureStartX.current;
@@ -153,27 +146,18 @@ export default function FeaturedProject() {
               <span>Capturas auténticas de 13 CUT</span>
               <strong>{screens[active].label}</strong>
             </div>
-            <div className="snoShowcaseControls">
-              <span className="snoShowcaseCount" aria-label={`Pantalla ${active + 1} de ${screens.length}`}>
-                {String(active + 1).padStart(2, "0")} / 0{screens.length}
-              </span>
-              <button type="button" onClick={() => move(-1)} aria-label="Pantalla anterior de 13 CUT">
-                <ArrowLeft aria-hidden="true" size={20} />
+            {/* Invisible except on keyboard focus: accessible pause without UI clutter. */}
+            {!reducedMotion && (
+              <button
+                type="button"
+                className="snoShowcaseKeyboardPause"
+                onClick={() => setPaused((value) => !value)}
+                aria-label={paused ? "Reanudar animación de capturas" : "Pausar animación de capturas"}
+                aria-pressed={paused}
+              >
+                {paused ? "Reanudar animación" : "Pausar animación"}
               </button>
-              <button type="button" onClick={() => move(1)} aria-label="Siguiente pantalla de 13 CUT">
-                <ArrowRight aria-hidden="true" size={20} />
-              </button>
-              {!reducedMotion && (
-                <button
-                  type="button"
-                  onClick={() => setPaused((value) => !value)}
-                  aria-label={paused ? "Reanudar carrusel de 13 CUT" : "Pausar carrusel de 13 CUT"}
-                  aria-pressed={paused}
-                >
-                  {paused ? <Play aria-hidden="true" size={19} /> : <Pause aria-hidden="true" size={19} />}
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
