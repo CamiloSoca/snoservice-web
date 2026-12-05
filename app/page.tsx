@@ -4,6 +4,7 @@ import HeroArtwork from "./hero-artwork";
 import LandingMotion from "./landing-motion";
 import FeaturedProject from "./landing-project";
 import "./landing.css";
+import "./landing-showcase-v6.css";
 
 export const metadata: Metadata = {
   title: "SNOSERVICE | Diseño y software en Uruguay",
