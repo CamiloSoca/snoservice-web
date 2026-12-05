@@ -224,3 +224,25 @@
 @media (prefers-reduced-motion: reduce) {
   .snoShowcasePhone { transition: none; will-change: auto; }
 }
+/* Keep the large hero S/Z spinning automatically, without the unrelated
+   floating pause circle shown in the iPhone screenshot. Keyboard users
+   can still reveal the pause control with Tab. */
+@media (prefers-reduced-motion: no-preference) {
+  .snoLanding .snoHeroArt[data-sno-webgl] .snoHeroPause {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .snoLanding .snoHeroArt[data-sno-webgl] .snoHeroPause:focus-visible {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+    clip-path: none;
+    overflow: visible;
+    border: 2px solid var(--sno-brand);
+  }
+}
