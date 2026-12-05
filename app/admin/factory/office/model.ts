@@ -109,23 +109,40 @@ export function studioState(snapshot:Snapshot,watch?:number){
  const now=Date.parse(snapshot.checkedAt??'')
  const open=snapshot.tasks.filter(t=>!t.closed)
  const fresh=(at:string|null|undefined,age:number)=>{const then=Date.parse(at??'');return Number.isFinite(now)&&Number.isFinite(then)&&now>=then&&now-then<=age}
- const executing=(t:Task)=>!t.closed&&['analyze','develop','validate'].includes(t.stage)&&(fresh(t.at,5*60_000)||(t.attempts?.[0]?.state==='observing'&&fresh(t.attempts[0].at,90_000)))
+ // A past event is not proof of a currently running process. Use short,
+ // bounded windows and always prefer actual native observing telemetry.
+ const executing=(t:Task)=>{
+  if(t.closed)return false
+  const eventAge=t.stage==='validate'?45_000:120_000
+  const eventActive=['analyze','develop','validate'].includes(t.stage)&&fresh(t.at,eventAge)
+  const a=t.attempts?.[0]
+  const nativeActive=t.stage==='develop'&&a?.state==='observing'&&fresh(a.at,90_000)
+  return eventActive||nativeActive
+ }
  const task=(watch?snapshot.tasks.find(t=>t.id===watch):undefined)??open.find(executing)??open.find(t=>t.stage==='paused'&&t.reason!=='Revisión manual')??open.find(t=>t.stage==='queued')??open[0]
- const seats:Record<string,StudioStatus>=Object.fromEntries([...ROLES.map(r=>r.id),'orchestrator'].map(id=>[id,'idle']))
- let kind='idle',label='Sin tareas activas'
+ const seats:Record<string,StudioStatus>=Object.fromEntries([...ROLES.map(r=>r.id),'orchestrator','unassigned_1','unassigned_2'].map(id=>[id,'idle']))
+ let kind='idle',label='Sin tareas activas',verified=0,anonymous=0
  if(snapshot.mode==='demo'){
   for(const r of ROLES)if(r.stage==='develop')seats[r.id]='working'
   seats.orchestrator='working'
-  return {task:snapshot.tasks[0],seats,kind:'working',label:'Desarrollo simulado',open:snapshot.tasks.length}
+  return {task:snapshot.tasks[0],seats,kind:'working',label:'Desarrollo simulado',open:snapshot.tasks.length,verified,anonymous}
  }
- if(!snapshot.connected)return {task:undefined,seats,kind:'unknown',label:'Cola no disponible',open:0}
- if(!task)return {task,seats,kind,label,open:open.length}
- if(task.closed)return {task,seats,kind:'idle',label:'Tarea cerrada',open:open.length}
+ if(!snapshot.connected)return {task:undefined,seats,kind:'unknown',label:'Cola no disponible',open:0,verified,anonymous}
+ if(!task)return {task,seats,kind,label,open:open.length,verified,anonymous}
+ if(task.closed)return {task,seats,kind:'idle',label:'Tarea cerrada',open:open.length,verified,anonymous}
  if(task.preferredRole&&knownRole(task.preferredRole))seats[task.preferredRole]='requested'
  const attempt=task.attempts?.[0]
+ // A worker without a native role is not Architecture, Design or QA.
+ // Give it an explicit anonymous desk instead of fabricating attribution.
  for(const r of ROLES){
   if(task.attempts?.some(a=>a.workers.some(w=>w.role===r.id)))seats[r.id]='observed'
-  if(attempt?.state==='observing'&&fresh(attempt.at,90_000)&&executing(task)&&attempt.workers.some(w=>w.role===r.id&&w.status==='running'))seats[r.id]='working'
+ }
+ if(attempt?.state==='observing'&&fresh(attempt.at,90_000)&&executing(task)){
+  for(const w of attempt.workers){
+   if(w.status!=='running')continue
+   if(w.role&&knownRole(w.role)){seats[w.role]='working';verified++}
+   else if(anonymous<2){seats['unassigned_'+(anonymous+1)]='working';anonymous++}
+  }
  }
  if(task.stage==='paused'){kind='paused';label=task.reason==='Cuota de Codex'?'Pausada · cuota':task.reason==='Revisión manual'?'Revisión pendiente':'En pausa';seats.orchestrator='paused'}
  else if(task.stage==='queued'){label='En cola'}
@@ -133,7 +150,7 @@ export function studioState(snapshot:Snapshot,watch?:number){
  else if(task.stage==='review'){label='Entrega en revisión'}
  else if(executing(task)){kind='working';label=STAGES[task.stage];seats.orchestrator='working'}
  else{kind='unknown';label='Último estado: '+STAGES[task.stage]}
- return {task,seats,kind,label,open:open.length}
+ return {task,seats,kind,label,open:open.length,verified,anonymous}
 }
 
 export type QuotaWindow={used_percent:number;minutes:number|null;reset_at:number|null}

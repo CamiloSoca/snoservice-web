@@ -5,9 +5,9 @@ import {ROLES,type Treasury} from './model'
 
 export type VisualStatus='idle'|'working'|'observed'|'paused'|'requested'
 export type SeatStatus=Record<string,VisualStatus>
-type Avatar={body:THREE.Group;left:THREE.Group;right:THREE.Group;lamp:THREE.MeshStandardMaterial;screen:THREE.MeshStandardMaterial;anchor:THREE.Vector3;id:string;index:number}
+type Avatar={body:THREE.Group;station:THREE.Group;left:THREE.Group;right:THREE.Group;lamp:THREE.MeshStandardMaterial;screen:THREE.MeshStandardMaterial;anchor:THREE.Vector3;id:string;index:number;anonymous:boolean}
 type Seat={id:string;x:number;z:number;color:string;name:string}
-const seats:Seat[]=[...ROLES.slice(0,4).map((r,i)=>({...r,x:-7.2+i*4.8,z:-3.4})),...ROLES.slice(4).map((r,i)=>({...r,x:-7.2+i*4.8,z:1.35})),{id:'orchestrator',x:-6.9,z:5.8,color:'#45db89',name:'Coordinación'}]
+const seats:Seat[]=[...ROLES.slice(0,4).map((r,i)=>({...r,x:-7.2+i*4.8,z:-3.4})),...ROLES.slice(4).map((r,i)=>({...r,x:-7.2+i*4.8,z:1.35})),{id:'orchestrator',x:-6.9,z:5.8,color:'#45db89',name:'Coordinación'},{id:'unassigned_1',x:-3.85,z:4.05,color:'#66b3c8',name:'Subagente 1 · rol no identificado'},{id:'unassigned_2',x:5.3,z:4.05,color:'#66b3c8',name:'Subagente 2 · rol no identificado'}]
 const C={floor:'#727976',wall:'#323a38',wallDark:'#252d2b',base:'#171d1c',edge:'#454e4a',desk:'#a68b70',metal:'#252c2b',screen:'#182621',green:'#2ad56f',rug:'#45534e',wood:'#84674e'}
 export function createStudio(canvas:HTMLCanvasElement,labels:HTMLElement,initial:SeatStatus,initialQuota:Treasury,onReady:()=>void,onError:()=>void){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'})
@@ -84,6 +84,7 @@ export function createStudio(canvas:HTMLCanvasElement,labels:HTMLElement,initial
  const skin=['#b67d59','#e5b48b','#c79068','#8e654c','#d7a080','#f0c2a2','#a56b50','#d0a080','#bc8d6f']
  seats.forEach((s,index)=>{
   const g=new THREE.Group();g.position.set(s.x,0,s.z);scene.add(g)
+   const anonymous=s.id.startsWith('unassigned_');if(anonymous)g.visible=false
   // Thin, rounded furniture; twin screens and hardware details.
   box(g,0,.92,-.2,3.18,.13,1.62,C.desk,.055)
   for(const x of [-1.39,1.39])for(const z of [-.81,.41])box(g,x,.45,z,.12,.87,.12,C.metal,.025)
@@ -123,7 +124,7 @@ export function createStudio(canvas:HTMLCanvasElement,labels:HTMLElement,initial
   const left=new THREE.Group(),right=new THREE.Group()
   for(const [arm,x] of [[left,-.29],[right,.29]] as const){arm.position.set(x,.65,-.055);body.add(arm);box(arm,0,-.15,-.08,.16,.36,.18,accent,.065);box(arm,0,-.30,-.27,.14,.16,.31,sk,.06)}
   if(index%3===0){for(const x of [-.265,.265])box(body,x,1.06,-.01,.075,.21,.19,'#303e37',.03)}
-  avatars.push({body,left,right,lamp,screen,anchor:new THREE.Vector3(s.x,2.35,s.z+1.05),id:s.id,index})
+  avatars.push({body,station:g,left,right,lamp,screen,anchor:new THREE.Vector3(s.x,2.35,s.z+1.05),id:s.id,index,anonymous})
  })
  // Collaboration lounge, server room and central meeting table.
  box(scene,3.9,.035,6.25,7.15,.045,2.95,'#657067',.12,false)
@@ -164,7 +165,7 @@ export function createStudio(canvas:HTMLCanvasElement,labels:HTMLElement,initial
  updateTreasury(initialQuota)
  // Soft ground shadow outside the slab.
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.ShadowMaterial({opacity:.18}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.10;ground.receiveShadow=true;scene.add(ground)
- let statuses=initial,frame=0,disposed=false,last=0,dirty=true,rendered=false
+ let statuses=initial,frame=0,disposed=false,last=0,dirty=true,rendered=false,settling=false
  const markDirty=()=>{dirty=true};controls.addEventListener('change',markDirty)
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  const pos=new THREE.Vector3()
@@ -186,27 +187,47 @@ export function createStudio(canvas:HTMLCanvasElement,labels:HTMLElement,initial
   }
   const bankLabel=labels.querySelector<HTMLElement>('[data-treasury]');if(bankLabel){pos.copy(bankAnchor).project(camera);bankLabel.style.left=((pos.x*.5+.5)*w)+'px';bankLabel.style.top=((-pos.y*.5+.5)*h)+'px';bankLabel.style.visibility=(Math.abs(pos.x)<1&&Math.abs(pos.y)<1&&pos.z<1)?'visible':'hidden'}
  }
- function animate(ms:number){
-  if(disposed)return;frame=requestAnimationFrame(animate)
-  if(document.hidden||ms-last<40)return
-  controls.update()
-  const activeMotion=!reduce&&Object.values(statuses).includes('working')
-  if(!dirty&&!activeMotion)return
-  dirty=false;last=ms;const time=ms*.001
-  for(const a of avatars){
-   const state=statuses[a.id]??'idle',active=state==='working'
-   const color=active?'#40ee83':state==='paused'?'#e0ab61':state==='observed'?'#6daeb0':state==='requested'?'#a0b9df':'#65736a'
-   a.lamp.color.set(color);a.lamp.emissive.set(color);a.lamp.emissiveIntensity=active?1.6:.4
-   a.screen.color.set(active?'#376d50':'#263e35');a.screen.emissive.set(active?'#2b7950':'#1a3127');a.screen.emissiveIntensity=active?.9:.27
-   a.left.rotation.x=active?-.50+(reduce?0:Math.sin(time*9+a.index)*.21):.18
-   a.right.rotation.x=active?-.50+(reduce?0:Math.cos(time*9+a.index)*.21):.18
-   a.body.rotation.y=active&&!reduce?Math.sin(time*1.7+a.index)*.045:0
-   a.body.rotation.x=active?-.045+(reduce?0:Math.sin(time*2.2+a.index)*.018):0
-   a.screen.emissiveIntensity=active?(reduce?.9:.85+Math.sin(time*2+a.index)*.12):.27
+ const smooth=(value:number)=>{const x=THREE.MathUtils.clamp(value,0,1);return x*x*(3-2*x)}
+  function animate(ms:number){
+   if(disposed)return;frame=requestAnimationFrame(animate)
+   if(document.hidden||ms-last<40)return
+   controls.update()
+   const activeMotion=!reduce&&Object.values(statuses).includes('working')
+   if(!dirty&&!activeMotion&&!settling)return
+   dirty=false;last=ms;const time=ms*.001
+   let stillSettling=false
+   for(const a of avatars){
+    const state=statuses[a.id]??'idle',active=state==='working'
+    // A native worker without a confirmed role gets an unnamed workstation.
+    if(a.anonymous)a.station.visible=state!=='idle'
+    const color=active?'#40ee83':state==='paused'?'#e0ab61':state==='observed'?'#6daeb0':state==='requested'?'#a0b9df':'#65736a'
+    a.lamp.color.set(color);a.lamp.emissive.set(color);a.lamp.emissiveIntensity=active?1.6:.4
+    a.screen.color.set(active?'#376d50':'#263e35');a.screen.emissive.set(active?'#2b7950':'#1a3127')
+    // Walking and typing are strictly tied to active telemetry, never a random demo loop.
+    const phase=(time+a.index*.43)%9.4
+    const outward=smooth((phase-1.2)/1.8)
+    const inward=smooth((phase-5.3)/1.9)
+    const travel=active&&!reduce?outward*(1-inward):0
+    const turn=active&&!reduce?Math.sin(time*1.55+a.index)*.095:0
+    const stride=active&&!reduce?Math.sin(time*9+a.index)*.085*travel:0
+    const targetX=(a.index%2===0?.33:-.33)*travel
+    const targetZ=1.03+.83*travel
+    const targetY=.58+(travel>0?.05+stride*.28:0)
+    const step=reduce?1:.19
+    a.body.position.x=THREE.MathUtils.lerp(a.body.position.x,targetX,step)
+    a.body.position.z=THREE.MathUtils.lerp(a.body.position.z,targetZ,step)
+    a.body.position.y=THREE.MathUtils.lerp(a.body.position.y,targetY,step)
+    a.left.rotation.x=active?-.50+(reduce?0:Math.sin(time*9+a.index)*(.17+travel*.28)):.18
+    a.right.rotation.x=active?-.50+(reduce?0:Math.cos(time*9+a.index)*(.17+travel*.28)):.18
+    a.body.rotation.y=active&&!reduce?turn+travel*(a.index%2===0?-.36:.36):0
+    a.body.rotation.x=active&&!reduce?-.04+Math.sin(time*2.2+a.index)*.017:0
+    a.screen.emissiveIntensity=active?(reduce?.9:.82+Math.sin(time*2+a.index)*.18):.27
+    if(Math.abs(a.body.position.x-targetX)>.003||Math.abs(a.body.position.z-targetZ)>.003||Math.abs(a.body.position.y-targetY)>.003)stillSettling=true
+   }
+   settling=stillSettling
+   try{renderer.render(scene,camera);updateLabels();if(!rendered){rendered=true;onReady()}}catch{cancelAnimationFrame(frame);onError()}
   }
-  try{renderer.render(scene,camera);updateLabels();if(!rendered){rendered=true;onReady()}}catch{cancelAnimationFrame(frame);onError()}
- }
- function lost(e:Event){e.preventDefault();onError()}
+  function lost(e:Event){e.preventDefault();onError()}
  canvas.addEventListener('webglcontextlost',lost)
  frame=requestAnimationFrame(animate)
  return {setStatus(next:SeatStatus){statuses=next;dirty=true},setTreasury(next:Treasury){updateTreasury(next);dirty=true},reset(){controls.target.set(0,.1,0);camera.position.set(16,20,25);camera.zoom=canvas.clientWidth/canvas.clientHeight<.9?.94:1;camera.updateProjectionMatrix();controls.update();dirty=true},dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener('change',markDirty);controls.dispose();canvas.removeEventListener('webglcontextlost',lost);const materials=new Set<THREE.Material>(),geometry=new Set<THREE.BufferGeometry>();scene.traverse(o=>{if(o instanceof THREE.Mesh){geometry.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m)}});for(const g of geometry)g.dispose();for(const m of materials){if('map' in m&&m.map instanceof THREE.Texture)m.map.dispose();m.dispose()}for(const m of mats.values())m.dispose();for(const g of geos.values())g.dispose();renderer.dispose()}}
